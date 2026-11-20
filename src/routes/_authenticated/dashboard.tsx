@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
 import { useRef } from "react";
 import {
@@ -309,7 +310,7 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
   const { data: machines = [], isLoading: mLoading } = useQuery({
     queryKey: ["my-machine-listings", vendorId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await compatibleSupabase
         .from("machine_listings")
         .select("id,title,slug,condition,price_type,asking_price,is_active,is_sold,view_count,enquiry_count,created_at")
         .eq("vendor_id", vendorId)
@@ -1359,7 +1360,7 @@ function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: Return
   });
 
   const markAsSeen = async (matchId: string) => {
-    await supabase.from("requirement_matches").update({ seen_at: new Date().toISOString() }).eq("id", matchId);
+    await compatibleSupabase.from("requirement_matches").update({ seen_at: new Date().toISOString() }).eq("id", matchId);
     qc.invalidateQueries({ queryKey: ["vendor-matched-requirements", vendorId] });
   };
 

@@ -79,7 +79,7 @@ function BrowsePage() {
 
       if (sp.q) qb = qb.ilike("business_name", `%${sp.q}%`);
       if (categoryId) qb = qb.eq("category_id", categoryId);
-      if (sp.city) qb = qb.eq("city", sp.city as never);
+      if (sp.city) qb = qb.filter("city", "eq", sp.city);
       if (sp.zone) qb = qb.eq("zone", sp.zone as never);
       if (sp.plan) qb = qb.eq("subscription_plan", sp.plan as never);
       if (sp.verified) qb = qb.eq("is_verified", true);

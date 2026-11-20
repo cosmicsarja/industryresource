@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
 import { CheckCircle2, Plus, Trash2, Upload, Image, X } from "lucide-react";
@@ -98,7 +99,7 @@ function RegisterVendorPage() {
       name: m.name, count: m.count ? parseInt(m.count) : undefined, brand: m.brand || undefined,
     }));
 
-    const { data, error } = await supabase.from("vendors").insert({
+    const { data, error } = await compatibleSupabase.from("vendors").insert({
       user_id: user.id,
       business_name: form.business_name,
       slug,

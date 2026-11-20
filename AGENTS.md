@@ -1,0 +1,1 @@
+- Keep additive type definitions for migrated Supabase tables or columns in `src/integrations/supabase/client-compat.ts` while generated database types lag; do not hand-edit generated types.

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { compatibleSupabase, type ClassifiedListingInsert } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
 import { ArrowLeft, Upload, X, Zap, Image } from "lucide-react";
 
@@ -104,7 +105,7 @@ function NewListingPage() {
       const photoUrls = photos.length > 0 ? await uploadPhotos() : [];
       setUploading(false);
 
-      const payload: Record<string, unknown> = {
+      const payload: ClassifiedListingInsert = {
         vendor_id: vendor.id,
         listing_type: form.listing_type,
         title: form.title.trim(),
@@ -123,7 +124,7 @@ function NewListingPage() {
         expires_at: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
       };
 
-      const { error } = await supabase.from("classified_listings").insert(payload);
+      const { error } = await compatibleSupabase.from("classified_listings").insert(payload);
       if (error) throw error;
 
       toast.success("✅ Listing posted! It will appear in classifieds.");
