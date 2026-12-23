@@ -267,23 +267,23 @@ function VendorDashboard() {
 
         <Tabs defaultValue="listings">
           <TabsList className="mb-6 flex h-auto w-full flex-wrap justify-start gap-1">
-            <TabsTrigger value="listings" className="gap-1.5">
+            <TabsTrigger value="listings" className="min-h-[40px] gap-1.5">
               <Package className="h-3.5 w-3.5" />
               My listings
             </TabsTrigger>
-            <TabsTrigger value="enquiries" className="gap-1.5">
+            <TabsTrigger value="enquiries" className="min-h-[40px] gap-1.5">
               <MessageSquare className="h-3.5 w-3.5" />
               Enquiries
             </TabsTrigger>
-            <TabsTrigger value="orders" className="gap-1.5">
+            <TabsTrigger value="orders" className="min-h-[40px] gap-1.5">
               <ShoppingCart className="h-3.5 w-3.5" />
               Orders
             </TabsTrigger>
-            <TabsTrigger value="photos" className="gap-1.5">
+            <TabsTrigger value="photos" className="min-h-[40px] gap-1.5">
               <Camera className="h-3.5 w-3.5" />
               Photos
             </TabsTrigger>
-            <TabsTrigger value="matched-reqs" className="gap-1.5">
+            <TabsTrigger value="matched-reqs" className="min-h-[40px] gap-1.5">
               <TrendingUp className="h-3.5 w-3.5 text-primary" />
               Matched leads
             </TabsTrigger>
@@ -422,7 +422,7 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
               cta={{ to: "/machines/new", label: "List a Machine" }}
             />
           ) : (
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/60">
                   <tr>
@@ -457,21 +457,21 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
-                          <Button asChild size="icon" variant="ghost" className="h-7 w-7" title="View listing">
-                            <Link to="/machines/$slug" params={{ slug: m.slug }}><Eye className="h-3.5 w-3.5" /></Link>
+                          <Button asChild size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title="View listing">
+                            <Link to="/machines/$slug" params={{ slug: m.slug }}><Eye className="h-4 w-4" /></Link>
                           </Button>
                           {!m.is_sold && (
                             <>
-                              <Button size="icon" variant="ghost" className="h-7 w-7" title={m.is_active ? "Deactivate" : "Activate"} onClick={() => toggleMachineActive(m.id, m.is_active)}>
-                                {m.is_active ? <XCircle className="h-3.5 w-3.5" /> : <CheckCircle className="h-3.5 w-3.5" />}
+                              <Button size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title={m.is_active ? "Deactivate" : "Activate"} onClick={() => toggleMachineActive(m.id, m.is_active)}>
+                                {m.is_active ? <XCircle className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                               </Button>
-                              <Button size="icon" variant="ghost" className="h-7 w-7 text-amber-600" title="Mark as sold" onClick={() => markMachineSold(m.id)}>
-                                <TrendingUp className="h-3.5 w-3.5" />
+                              <Button size="icon" variant="ghost" className="h-9 w-9 text-premium sm:h-8 sm:w-8" title="Mark as sold" onClick={() => markMachineSold(m.id)}>
+                                <TrendingUp className="h-4 w-4" />
                               </Button>
                             </>
                           )}
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" title="Delete" onClick={() => deleteMachine(m.id)}>
-                            <Trash2 className="h-3.5 w-3.5" />
+                          <Button size="icon" variant="ghost" className="h-9 w-9 text-danger sm:h-8 sm:w-8" title="Delete" onClick={() => deleteMachine(m.id)}>
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </td>
@@ -495,7 +495,7 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
               cta={{ to: "/materials/new", label: "List a Material" }}
             />
           ) : (
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-x-auto rounded-lg border border-border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/60">
                   <tr>
@@ -527,17 +527,17 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
-                          <Button asChild size="icon" variant="ghost" className="h-7 w-7" title="View listing">
-                            <Link to="/materials/$slug" params={{ slug: m.slug }}><Eye className="h-3.5 w-3.5" /></Link>
+                          <Button asChild size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title="View listing">
+                            <Link to="/materials/$slug" params={{ slug: m.slug }}><Eye className="h-4 w-4" /></Link>
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-7 w-7" title={m.is_active ? "Deactivate" : "Activate"} onClick={() => toggleMaterialActive(m.id, m.is_active)}>
-                            {m.is_active ? <XCircle className="h-3.5 w-3.5" /> : <CheckCircle className="h-3.5 w-3.5" />}
+                          <Button size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title={m.is_active ? "Deactivate" : "Activate"} onClick={() => toggleMaterialActive(m.id, m.is_active)}>
+                            {m.is_active ? <XCircle className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-7 w-7" title={m.is_in_stock ? "Mark out of stock" : "Mark in stock"} onClick={() => toggleMaterialStock(m.id, m.is_in_stock)}>
-                            <RefreshCcw className="h-3.5 w-3.5" />
+                          <Button size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title={m.is_in_stock ? "Mark out of stock" : "Mark in stock"} onClick={() => toggleMaterialStock(m.id, m.is_in_stock)}>
+                            <RefreshCcw className="h-4 w-4" />
                           </Button>
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" title="Delete" onClick={() => deleteMaterial(m.id)}>
-                            <Trash2 className="h-3.5 w-3.5" />
+                          <Button size="icon" variant="ghost" className="h-9 w-9 text-danger sm:h-8 sm:w-8" title="Delete" onClick={() => deleteMaterial(m.id)}>
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </td>

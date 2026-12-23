@@ -114,7 +114,7 @@ function AdminPage() {
   return (
     <div className="flex min-h-screen flex-col bg-page">
       <Navbar />
-      <main className="ir-container flex-1 py-6 space-y-5">
+      <main id="main-content" className="ir-container flex-1 py-6 space-y-5">
         <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Admin moderation" }]} />
 
         <div>
@@ -138,8 +138,8 @@ function AdminPage() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-[6px] border border-border bg-surface p-3">
-          <div className="relative flex-1 min-w-[220px]">
+        <div className="flex flex-col gap-2.5 rounded-[6px] border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text" aria-hidden="true" />
             <Input
               value={search}
@@ -148,7 +148,7 @@ function AdminPage() {
               className="pl-9"
             />
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
             {(["all", "verified", "unverified", "inactive"] as const).map((tab) => (
               <Button
                 key={tab}
@@ -156,7 +156,7 @@ function AdminPage() {
                 size="sm"
                 variant={filter === tab ? "default" : "outline"}
                 onClick={() => setFilter(tab)}
-                className="capitalize"
+                className="min-h-[40px] capitalize sm:min-h-[36px]"
               >
                 {tab}
               </Button>
@@ -171,8 +171,82 @@ function AdminPage() {
         ) : filtered.length === 0 ? (
           <EmptyState title="No matching vendors" description="Try another search or status filter." />
         ) : (
-          <div className="overflow-x-auto rounded-[6px] border border-border bg-surface">
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+          <div className="space-y-3">
+            {/* Mobile stacked cards */}
+            <div className="space-y-3 md:hidden">
+              {filtered.map((v) => (
+                <div key={v.id} className="rounded-[6px] border border-border bg-surface p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        to="/vendor/$slug"
+                        params={{ slug: v.slug }}
+                        className="font-display text-base font-semibold text-ink hover:text-link hover:underline"
+                      >
+                        {v.business_name}
+                      </Link>
+                      <p className="text-[13px] text-muted-text capitalize">
+                        {[v.category?.name, `${v.subscription_plan} plan`].filter(Boolean).join(" · ")}
+                      </p>
+                    </div>
+                    <span
+                      className={`inline-flex shrink-0 rounded-[4px] border px-2 py-0.5 text-[12px] font-semibold ${
+                        v.is_active
+                          ? "border-success/25 bg-success-bg text-success"
+                          : "border-danger/25 bg-danger-bg text-danger"
+                      }`}
+                    >
+                      {v.is_active ? "Active" : "Inactive"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                    <ZoneBadge zone={v.zone} />
+                    {v.phone && <span className="tabular-nums text-ink">{v.phone}</span>}
+                    {v.is_verified && <VerifiedBadge />}
+                    {v.is_featured && <FeaturedBadge />}
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 pt-1">
+                    <Button
+                      size="touch"
+                      variant={v.is_verified ? "secondary" : "outline"}
+                      disabled={busyId === v.id}
+                      onClick={() => updateVendor(v.id, { is_verified: !v.is_verified })}
+                      className="px-2 text-[13px]"
+                    >
+                      <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      {v.is_verified ? "Unverify" : "Verify"}
+                    </Button>
+                    <Button
+                      size="touch"
+                      variant={v.is_featured ? "secondary" : "outline"}
+                      disabled={busyId === v.id}
+                      onClick={() => updateVendor(v.id, { is_featured: !v.is_featured })}
+                      className="px-2 text-[13px]"
+                    >
+                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                      {v.is_featured ? "Unfeature" : "Feature"}
+                    </Button>
+                    <Button
+                      size="touch"
+                      variant={v.is_active ? "destructive" : "default"}
+                      disabled={busyId === v.id}
+                      onClick={() => updateVendor(v.id, { is_active: !v.is_active })}
+                      className="px-2 text-[13px]"
+                    >
+                      {v.is_active ? (
+                        <><EyeOff className="h-3.5 w-3.5" aria-hidden="true" />Reject</>
+                      ) : (
+                        <><Eye className="h-3.5 w-3.5" aria-hidden="true" />Approve</>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto rounded-[6px] border border-border bg-surface md:block">
+              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
               <thead className="border-b border-border bg-page text-[13px] font-semibold text-muted-text">
                 <tr>
                   <th className="px-4 py-2.5">Workshop</th>
@@ -253,6 +327,7 @@ function AdminPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </main>

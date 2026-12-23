@@ -17,14 +17,14 @@ const SITE_URL = "https://www.industryresource.in";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-16">
-      <div className="w-full max-w-lg rounded-[6px] border border-border bg-surface p-8">
+    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-10 sm:py-16">
+      <div className="w-full max-w-lg rounded-[6px] border border-border bg-surface p-5 sm:p-8">
         <p className="font-display text-sm font-semibold text-muted-text">Error 404</p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-primary">Page not found</h1>
+        <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">Page not found</h1>
         <p className="mt-2 text-sm text-muted-text">
           The page you tried to open doesn&apos;t exist or may have moved. Try searching or go back to a section below.
         </p>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Link
             to="/"
             className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
@@ -59,11 +59,11 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   console.error(error);
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-16">
-      <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-8">
+    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-10 sm:py-16">
+      <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-5 sm:p-8">
         <h1 className="font-display text-2xl font-bold text-primary">This page didn&apos;t load</h1>
         <p className="mt-2 text-sm text-muted-text">Something went wrong. Try again or return to the homepage.</p>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button
             onClick={() => {
               router.invalidate();

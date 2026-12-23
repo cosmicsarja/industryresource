@@ -259,14 +259,19 @@ function NewMachine() {
               />
             </label>
             {files.length > 0 && (
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {files.map((f, i) => (
-                  <div key={i} className="relative aspect-square overflow-hidden rounded border border-border">
+                  <div key={i} className="relative aspect-square overflow-hidden rounded-[4px] border border-border bg-muted">
                     <img src={URL.createObjectURL(f)} alt="" className="h-full w-full object-cover" />
-                    <button type="button" onClick={() => setFiles(files.filter((_, idx) => idx !== i))} className="absolute right-1 top-1 rounded-full bg-background/80 p-1">
-                      <X className="h-3 w-3" />
+                    <button
+                      type="button"
+                      onClick={() => setFiles(files.filter((_, idx) => idx !== i))}
+                      aria-label="Remove photo"
+                      className="absolute right-1.5 top-1.5 grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-ink hover:bg-muted cursor-pointer"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    {i === 0 && <span className="absolute bottom-1 left-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">PRIMARY</span>}
+                    {i === 0 && <span className="absolute bottom-1.5 left-1.5 rounded-[4px] bg-primary px-2 py-0.5 text-[12px] font-semibold text-primary-foreground">Primary</span>}
                   </div>
                 ))}
               </div>

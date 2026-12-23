@@ -217,18 +217,18 @@ function RegisterVendorPage() {
         </div>
       </header>
 
-      <main className="container mx-auto max-w-3xl flex-1 px-4 py-10">
+      <main id="main-content" className="container mx-auto max-w-3xl flex-1 px-4 py-6 md:py-10">
         {/* Progress */}
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between md:mb-8">
           {[1, 2, 3, 4, 5].map((n) => (
-            <div key={n} className="flex flex-1 items-center">
-              <div className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${step >= n ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>{step > n ? <CheckCircle2 className="h-5 w-5" /> : n}</div>
+            <div key={n} className={`flex items-center ${n < 5 ? "flex-1" : ""}`}>
+              <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-[4px] text-sm font-bold sm:h-9 sm:w-9 ${step >= n ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"}`}>{step > n ? <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5" /> : n}</div>
               {n < 5 && <div className={`h-0.5 flex-1 ${step > n ? "bg-primary" : "bg-secondary"}`} />}
             </div>
           ))}
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-6">
+        <div className="rounded-[6px] border border-border bg-card p-4 sm:p-6">
           {step === 1 && (
             <div className="space-y-4">
               <h2 className="font-display text-xl font-bold">Step 1 · Basic Info</h2>
