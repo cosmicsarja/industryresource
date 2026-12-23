@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { supabase } from "@/integrations/supabase/client";
-import { useCategories, ZONES } from "@/lib/marketplace";
+import { useCategories, ZONES, useMyVendor } from "@/lib/marketplace";
 import { useLanguage, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { toast } from "sonner";
@@ -480,7 +480,8 @@ function EditRequirementDialog({
 
 export function AccountProfileTab({ userId, email }: { userId: string; email?: string | null }) {
   const { setLang } = useLanguage();
-  const { hasRole, signOut } = useAuth();
+  const { signOut } = useAuth();
+  const { data: myVendor } = useMyVendor(userId);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
@@ -624,13 +625,21 @@ export function AccountProfileTab({ userId, email }: { userId: string; email?: s
             <CardTitle className="text-base">Quick actions</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5 pt-4">
-            {hasRole("vendor") ? (
-              <Button asChild variant="default" size="touch" className="w-full justify-start">
-                <Link to="/dashboard">
-                  <Factory className="h-4 w-4" aria-hidden="true" />
-                  Open vendor dashboard
-                </Link>
-              </Button>
+            {myVendor ? (
+              <>
+                <Button asChild variant="default" size="touch" className="w-full justify-start">
+                  <Link to="/dashboard">
+                    <Factory className="h-4 w-4" aria-hidden="true" />
+                    Manage {myVendor.business_name}
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="touch" className="w-full justify-start">
+                  <Link to="/vendor/$slug" params={{ slug: myVendor.slug }}>
+                    <User className="h-4 w-4 text-primary" aria-hidden="true" />
+                    View public profile
+                  </Link>
+                </Button>
+              </>
             ) : (
               <Button asChild variant="outline" size="touch" className="w-full justify-start">
                 <Link to="/register-vendor">

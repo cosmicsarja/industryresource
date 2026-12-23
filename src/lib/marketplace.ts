@@ -106,10 +106,15 @@ export function useMyVendor(userId?: string | null) {
     queryKey: ["my-vendor", userId],
     queryFn: async () => {
       if (!userId) return null;
-      const { data } = await supabase.from("vendors").select("id,business_name,zone").eq("user_id", userId).maybeSingle();
+      const { data } = await supabase
+        .from("vendors")
+        .select("id,slug,business_name,zone,is_verified,subscription_plan")
+        .eq("user_id", userId)
+        .maybeSingle();
       return data;
     },
     enabled: !!userId,
+    staleTime: 60 * 1000,
   });
 }
 
