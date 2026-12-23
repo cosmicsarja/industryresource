@@ -102,10 +102,12 @@ function PostRequirementPage() {
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <Button asChild size="touch">
-                <Link to="/requirements">View requirements board</Link>
+                <Link to="/customer-dashboard" search={{ tab: "requirements" } as never}>
+                  Manage my requirements &amp; quotes
+                </Link>
               </Button>
               <Button asChild variant="outline" size="touch">
-                <Link to="/browse">Browse workshops</Link>
+                <Link to="/requirements">View requirements board</Link>
               </Button>
               <Button variant="ghost" size="touch" onClick={() => setSubmitted(false)}>
                 Post another

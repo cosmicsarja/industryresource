@@ -83,17 +83,29 @@ function AuthPage() {
   const onLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
       email: loginEmail.trim(),
       password: loginPwd,
     });
-    setBusy(false);
     if (error) {
+      setBusy(false);
       toast.error(friendlyAuthError(error.message));
       return;
     }
+
+    const explicitRedirect = getSafeRedirect();
+    let target = explicitRedirect;
+    if (explicitRedirect === "/" && data.user?.id) {
+      const { data: vendorRow } = await supabase
+        .from("vendors")
+        .select("id")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+      target = vendorRow ? "/dashboard" : "/customer-dashboard";
+    }
+    setBusy(false);
     toast.success("Welcome back!");
-    navigate({ to: getSafeRedirect() as never });
+    navigate({ to: target as never });
   };
 
   // ── Forgot Password: request ─────────────────────────────────────────────
