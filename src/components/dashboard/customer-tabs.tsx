@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/select";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { supabase } from "@/integrations/supabase/client";
-import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { useCategories, ZONES, useMyVendor } from "@/lib/marketplace";
 import { useLanguage, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
@@ -490,22 +489,13 @@ export function AccountProfileTab({ userId, email }: { userId: string; email?: s
   const { data: profile, isLoading } = useQuery({
     queryKey: ["my-profile", userId],
     queryFn: async () => {
-      const { data, error } = await compatibleSupabase
-        .from("profiles")
-        .select("id,full_name,email,phone,whatsapp_number,preferred_language,notify_in_app,notify_whatsapp,notify_sms")
-        .eq("id", userId)
-        .maybeSingle();
-      if (!error) return data;
-      // Fallback if scripts/notifications_setup.sql hasn't been applied yet
-      const base = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("id,full_name,email,phone,whatsapp_number,preferred_language")
         .eq("id", userId)
         .maybeSingle();
-      if (base.error) throw base.error;
-      return base.data
-        ? { ...base.data, notify_in_app: true, notify_whatsapp: true, notify_sms: false }
-        : null;
+      if (error) throw error;
+      return data;
     },
   });
 
@@ -514,9 +504,6 @@ export function AccountProfileTab({ userId, email }: { userId: string; email?: s
     phone: "",
     whatsapp_number: "",
     preferred_language: "en",
-    notify_in_app: true,
-    notify_whatsapp: true,
-    notify_sms: false,
   });
 
   useEffect(() => {
@@ -526,9 +513,6 @@ export function AccountProfileTab({ userId, email }: { userId: string; email?: s
       phone: profile.phone ?? "",
       whatsapp_number: profile.whatsapp_number ?? "",
       preferred_language: profile.preferred_language || "en",
-      notify_in_app: profile.notify_in_app ?? true,
-      notify_whatsapp: profile.notify_whatsapp ?? true,
-      notify_sms: profile.notify_sms ?? false,
     });
   }, [profile]);
 
@@ -536,31 +520,16 @@ export function AccountProfileTab({ userId, email }: { userId: string; email?: s
     e.preventDefault();
     setSaving(true);
     try {
-      const { error } = await compatibleSupabase
+      const { error } = await supabase
         .from("profiles")
         .update({
           full_name: form.full_name.trim() || null,
           phone: form.phone.trim() || null,
           whatsapp_number: form.whatsapp_number.trim() || null,
           preferred_language: form.preferred_language,
-          notify_in_app: form.notify_in_app,
-          notify_whatsapp: form.notify_whatsapp,
-          notify_sms: form.notify_sms,
         })
         .eq("id", userId);
-      if (error) {
-        // Fallback if notify_* columns aren't migrated yet
-        const retry = await supabase
-          .from("profiles")
-          .update({
-            full_name: form.full_name.trim() || null,
-            phone: form.phone.trim() || null,
-            whatsapp_number: form.whatsapp_number.trim() || null,
-            preferred_language: form.preferred_language,
-          })
-          .eq("id", userId);
-        if (retry.error) throw retry.error;
-      }
+      if (error) throw error;
 
       if (["en", "kn", "hi", "mr"].includes(form.preferred_language)) {
         setLang(form.preferred_language as Lang);
@@ -640,44 +609,6 @@ export function AccountProfileTab({ userId, email }: { userId: string; email?: s
                     <SelectItem value="mr">मराठी (Marathi)</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="space-y-2.5 rounded-[4px] border border-border bg-page p-3.5">
-                <div>
-                  <p className="text-sm font-semibold text-ink">Automatic notifications</p>
-                  <p className="text-[12px] text-muted-text">
-                    Alerts for new leads, quotes, enquiries, and order updates sent to your linked mobile number above.
-                  </p>
-                </div>
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                  <Label htmlFor="cp-n-inapp" className="cursor-pointer font-normal text-ink">
-                    In-app notification bell
-                  </Label>
-                  <Switch
-                    id="cp-n-inapp"
-                    checked={form.notify_in_app}
-                    onCheckedChange={(v) => setForm({ ...form, notify_in_app: v })}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="cp-n-wa" className="cursor-pointer font-normal text-ink">
-                    WhatsApp alerts (queued until Cloud API connected)
-                  </Label>
-                  <Switch
-                    id="cp-n-wa"
-                    checked={form.notify_whatsapp}
-                    onCheckedChange={(v) => setForm({ ...form, notify_whatsapp: v })}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="cp-n-sms" className="cursor-pointer font-normal text-ink">
-                    SMS alerts (when SMS provider is enabled)
-                  </Label>
-                  <Switch
-                    id="cp-n-sms"
-                    checked={form.notify_sms}
-                    onCheckedChange={(v) => setForm({ ...form, notify_sms: v })}
-                  />
-                </div>
               </div>
               <Button type="submit" size="touch" loading={saving} className="w-full sm:w-auto">
                 <Save className="h-4 w-4" aria-hidden="true" />
