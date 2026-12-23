@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
 import { CheckCircle2, Plus, Trash2, Upload, Image, X, AlertCircle } from "lucide-react";
-import { ZONES } from "@/lib/marketplace";
+import { ZONES, useMyVendor } from "@/lib/marketplace";
 import { compressImageFile, useFormDraft } from "@/lib/form-utils";
 
 export const Route = createFileRoute("/register-vendor")({
@@ -70,6 +70,8 @@ function slugify(s: string) {
 function RegisterVendorPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const { data: existingVendor, isLoading: checkingVendor } = useMyVendor(user?.id);
+  const qc = useQueryClient();
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
@@ -199,12 +201,58 @@ function RegisterVendorPage() {
 
     setBusy(false);
     clearDraft();
+    void qc.invalidateQueries({ queryKey: ["my-vendor"] });
+    void qc.invalidateQueries({ queryKey: ["my-vendor-full"] });
     toast.success("Your workshop is listed!");
     if (data?.slug) navigate({ to: "/vendor/$slug", params: { slug: data.slug } });
     else navigate({ to: "/browse" });
   };
 
-  if (loading) return <div className="p-8 text-center text-muted-foreground">Loading…</div>;
+  if (loading || checkingVendor) return <div className="p-8 text-center text-muted-foreground">Loading…</div>;
+
+  if (existingVendor) {
+    return (
+      <div className="flex min-h-screen flex-col bg-page">
+        <Navbar />
+        <main id="main-content" className="ir-container flex flex-1 items-center justify-center py-12">
+          <div className="w-full max-w-xl rounded-[6px] border border-border bg-surface p-6 sm:p-8 text-center space-y-4">
+            <div className="mx-auto grid h-12 w-12 place-items-center rounded-[6px] border border-success/25 bg-success-bg text-success">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <h1 className="font-display text-2xl font-bold text-primary">
+              {existingVendor.business_name} is already listed
+            </h1>
+            <p className="text-sm text-muted-text">
+              Your business profile is live on IndustryResource. You can view your public page, edit your details and machines, or add machines and materials to sell from your dashboard.
+            </p>
+            <div className="grid gap-2 pt-2 sm:grid-cols-2">
+              <Button asChild size="touch" variant="default">
+                <Link to="/vendor/$slug" params={{ slug: existingVendor.slug }}>
+                  View public profile
+                </Link>
+              </Button>
+              <Button asChild size="touch" variant="outline">
+                <Link to="/dashboard">
+                  Manage dashboard
+                </Link>
+              </Button>
+              <Button asChild size="touch" variant="outline">
+                <Link to="/machines/new">
+                  Sell a machine
+                </Link>
+              </Button>
+              <Button asChild size="touch" variant="outline">
+                <Link to="/materials/new">
+                  Sell material / spares
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -16,7 +16,8 @@ import { VendorCardSkeleton } from "@/components/feedback-states";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
-import { CITY_ZONES } from "@/lib/marketplace";
+import { CITY_ZONES, useMyVendor } from "@/lib/marketplace";
+import { useAuth } from "@/lib/use-auth";
 import { SmartSearchInput, saveRecentSearch } from "@/components/smart-search-bar";
 import { cn } from "@/lib/utils";
 import {
@@ -74,6 +75,8 @@ export const Route = createFileRoute("/")({
 
 function HomePage() {
   const { lang } = useLanguage();
+  const { user } = useAuth();
+  const { data: myVendor } = useMyVendor(user?.id);
   const navigate = useNavigate();
 
   const [scope, setScope] = useState<SearchScope>("workshops");
@@ -718,9 +721,22 @@ function HomePage() {
                 List your workshop and receive direct enquiries from buyers across Belagavi.
               </p>
             </div>
-            <Button asChild size="touch">
-              <Link to="/register-vendor">List your business</Link>
-            </Button>
+            {myVendor ? (
+              <div className="flex flex-wrap gap-2">
+                <Button asChild size="touch" variant="outline">
+                  <Link to="/vendor/$slug" params={{ slug: myVendor.slug }}>
+                    View {myVendor.business_name}
+                  </Link>
+                </Button>
+                <Button asChild size="touch">
+                  <Link to="/dashboard">Manage dashboard</Link>
+                </Button>
+              </div>
+            ) : (
+              <Button asChild size="touch">
+                <Link to="/register-vendor">List your business</Link>
+              </Button>
+            )}
           </div>
 
           <div className="overflow-x-auto rounded-[6px] border border-border bg-surface">

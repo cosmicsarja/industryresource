@@ -32,7 +32,7 @@ import {
 import { useLanguage, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { CITIES, CITY_ZONES } from "@/lib/marketplace";
+import { CITIES, CITY_ZONES, useMyVendor } from "@/lib/marketplace";
 import { SmartSearchInput, saveRecentSearch } from "@/components/smart-search-bar";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +45,8 @@ const LANG_OPTIONS: { code: Lang; short: string; label: string }[] = [
 
 export function Navbar() {
   const { t, lang, setLang } = useLanguage();
-  const { isAuthenticated, signOut, hasRole } = useAuth();
+  const { user, isAuthenticated, signOut } = useAuth();
+  const { data: myVendor } = useMyVendor(user?.id);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -164,13 +165,33 @@ export function Navbar() {
               </DropdownMenu>
             </div>
 
-            <div className="flex items-center gap-5">
-              <Link
-                to="/register-vendor"
-                className="font-medium text-primary-foreground hover:underline"
-              >
-                {t("listBusiness")}
-              </Link>
+            <div className="flex items-center gap-4">
+              {myVendor ? (
+                <>
+                  <Link
+                    to="/vendor/$slug"
+                    params={{ slug: myVendor.slug }}
+                    className="inline-flex items-center gap-1.5 font-semibold text-primary-foreground hover:underline"
+                  >
+                    <Factory className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="max-w-[180px] truncate">{myVendor.business_name}</span>
+                  </Link>
+                  <span className="text-white/30" aria-hidden="true">|</span>
+                  <Link
+                    to="/dashboard"
+                    className="font-medium text-primary-foreground hover:underline"
+                  >
+                    Dashboard
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  to="/register-vendor"
+                  className="font-medium text-primary-foreground hover:underline"
+                >
+                  {t("listBusiness")}
+                </Link>
+              )}
 
               <span className="text-white/30" aria-hidden="true">|</span>
 
@@ -182,14 +203,22 @@ export function Navbar() {
                       className="inline-flex items-center gap-1.5 font-medium text-primary-foreground hover:underline cursor-pointer"
                     >
                       <User className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Account</span>
+                      <span className="max-w-[140px] truncate">
+                        {myVendor ? "Account" : (user?.user_metadata?.full_name ?? "My profile")}
+                      </span>
                       <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    {hasRole("vendor") && (
+                  <DropdownMenuContent align="end" className="w-60">
+                    {myVendor && (
                       <>
-                        <DropdownMenuLabel className="text-[13px] text-muted-text">Supplier</DropdownMenuLabel>
+                        <DropdownMenuLabel className="truncate text-[13px] font-semibold text-primary">
+                          {myVendor.business_name}
+                        </DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => navigate({ to: "/vendor/$slug", params: { slug: myVendor.slug } })}>
+                          <Factory className="h-4 w-4 text-primary" aria-hidden="true" />
+                          View public profile
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
                           <LayoutDashboard className="h-4 w-4 text-primary" aria-hidden="true" />
                           Vendor dashboard
@@ -209,15 +238,21 @@ export function Navbar() {
                         <DropdownMenuSeparator />
                       </>
                     )}
-                    <DropdownMenuLabel className="text-[13px] text-muted-text">Buyer</DropdownMenuLabel>
+                    <DropdownMenuLabel className="text-[13px] text-muted-text">Account &amp; buyer</DropdownMenuLabel>
                     <DropdownMenuItem onClick={() => navigate({ to: "/customer-dashboard" })}>
                       <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
-                      My orders &amp; saved
+                      My profile &amp; orders
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => navigate({ to: "/post-requirement" })}>
                       <FilePlus2 className="h-4 w-4 text-action" aria-hidden="true" />
                       {t("postRequirement")}
                     </DropdownMenuItem>
+                    {!myVendor && (
+                      <DropdownMenuItem onClick={() => navigate({ to: "/register-vendor" })}>
+                        <Factory className="h-4 w-4 text-primary" aria-hidden="true" />
+                        {t("listBusiness")}
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={async () => {
@@ -463,14 +498,26 @@ export function Navbar() {
                     </Link>
                   );
                 })}
-                <Link
-                  to="/register-vendor"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
-                >
-                  <Factory className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                  <span>{t("listBusiness")}</span>
-                </Link>
+                {myVendor ? (
+                  <Link
+                    to="/vendor/$slug"
+                    params={{ slug: myVendor.slug }}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[48px] items-center gap-3 px-4 text-base font-semibold text-primary hover:bg-muted"
+                  >
+                    <Factory className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="truncate">View {myVendor.business_name}</span>
+                  </Link>
+                ) : (
+                  <Link
+                    to="/register-vendor"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
+                  >
+                    <Factory className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t("listBusiness")}</span>
+                  </Link>
+                )}
                 <Link
                   to="/machines/new"
                   onClick={() => setMobileMenuOpen(false)}
@@ -489,7 +536,7 @@ export function Navbar() {
                 </Link>
                 {isAuthenticated ? (
                   <>
-                    {hasRole("vendor") && (
+                    {myVendor && (
                       <Link
                         to="/dashboard"
                         onClick={() => setMobileMenuOpen(false)}
@@ -505,7 +552,7 @@ export function Navbar() {
                       className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
                     >
                       <ShoppingBag className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                      <span>My orders &amp; saved</span>
+                      <span>My profile &amp; orders</span>
                     </Link>
                     <button
                       type="button"
@@ -559,8 +606,8 @@ export function Navbar() {
               active: location.pathname.startsWith("/requirements"),
             },
             {
-              to: isAuthenticated ? (hasRole("vendor") ? "/dashboard" : "/customer-dashboard") : "/auth",
-              label: "Account",
+              to: isAuthenticated ? (myVendor ? "/dashboard" : "/customer-dashboard") : "/auth",
+              label: myVendor ? "Business" : isAuthenticated ? "Profile" : "Account",
               icon: User,
               active:
                 location.pathname.startsWith("/auth") ||

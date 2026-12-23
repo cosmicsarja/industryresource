@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, MapPin } from "lucide-react";
 import { FooterBannerAd } from "@/components/ad-slot";
-import { CITY_ZONES } from "@/lib/marketplace";
+import { CITY_ZONES, useMyVendor } from "@/lib/marketplace";
+import { useAuth } from "@/lib/use-auth";
 
 const FOOTER_CATEGORIES = [
   { label: "CNC Machining", slug: "cnc-machining" },
@@ -16,6 +17,8 @@ const FOOTER_CATEGORIES = [
 
 export function Footer() {
   const zones = (CITY_ZONES["Belagavi"] ?? []).filter((z) => z !== "Other");
+  const { user } = useAuth();
+  const { data: myVendor } = useMyVendor(user?.id);
 
   return (
     <footer className="mt-12 bg-footer text-footer-foreground ir-mobile-bottom-pad">
@@ -106,7 +109,23 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-display text-sm font-semibold text-white">For suppliers</h3>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/register-vendor" className="hover:text-white hover:underline">List your business</Link></li>
+            {myVendor ? (
+              <li>
+                <Link
+                  to="/vendor/$slug"
+                  params={{ slug: myVendor.slug }}
+                  className="font-semibold text-white hover:underline"
+                >
+                  View {myVendor.business_name}
+                </Link>
+              </li>
+            ) : (
+              <li>
+                <Link to="/register-vendor" className="hover:text-white hover:underline">
+                  List your business
+                </Link>
+              </li>
+            )}
             <li><Link to="/machines/new" className="hover:text-white hover:underline">Sell a machine</Link></li>
             <li><Link to="/materials/new" className="hover:text-white hover:underline">Sell material / spares</Link></li>
             <li><Link to="/listings/new" className="hover:text-white hover:underline">Post a classified</Link></li>
