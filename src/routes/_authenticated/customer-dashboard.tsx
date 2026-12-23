@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { AccountProfileTab, MyRequirementsTab } from "@/components/dashboard/customer-tabs";
 import { toast } from "sonner";
+import { ClipboardList, User as UserIcon, FilePlus2 } from "lucide-react";
 import {
   Heart,
   ShoppingCart,
@@ -202,17 +204,23 @@ function CustomerDashboard() {
             </h1>
             <p className="text-sm text-muted-foreground">{user.email}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="action" size="sm">
+              <Link to="/post-requirement">
+                <FilePlus2 className="h-3.5 w-3.5" />
+                Post requirement
+              </Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link to="/machines">
-                <Hammer className="mr-1.5 h-3.5 w-3.5" />
-                Browse Machines
+                <Hammer className="h-3.5 w-3.5" />
+                Machines
               </Link>
             </Button>
             <Button asChild size="sm">
               <Link to="/materials">
-                <Layers className="mr-1.5 h-3.5 w-3.5" />
-                Browse Materials
+                <Layers className="h-3.5 w-3.5" />
+                Materials
               </Link>
             </Button>
           </div>
@@ -220,12 +228,16 @@ function CustomerDashboard() {
       </div>
 
       {/* Tabs */}
-      <div className="container mx-auto flex-1 px-4 py-6">
+      <div className="ir-container flex-1 py-6">
         <Tabs defaultValue="saved">
-          <TabsList className="mb-6 grid h-auto w-full max-w-lg grid-cols-2 gap-1 sm:grid-cols-4">
+          <TabsList className="mb-6 grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
             <TabsTrigger value="saved" className="min-h-[42px] gap-1.5">
               <Heart className="h-3.5 w-3.5" />
               Saved
+            </TabsTrigger>
+            <TabsTrigger value="requirements" className="min-h-[42px] gap-1.5">
+              <ClipboardList className="h-3.5 w-3.5" />
+              Requirements
             </TabsTrigger>
             <TabsTrigger value="orders" className="min-h-[42px] gap-1.5">
               <Layers className="h-3.5 w-3.5" />
@@ -239,10 +251,17 @@ function CustomerDashboard() {
               <MessageSquare className="h-3.5 w-3.5" />
               Enquiries
             </TabsTrigger>
+            <TabsTrigger value="profile" className="min-h-[42px] gap-1.5">
+              <UserIcon className="h-3.5 w-3.5" />
+              Profile
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="saved">
             <SavedTab userId={user.id} />
+          </TabsContent>
+          <TabsContent value="requirements">
+            <MyRequirementsTab userId={user.id} />
           </TabsContent>
           <TabsContent value="orders">
             <OrdersTab userId={user.id} />
@@ -252,6 +271,9 @@ function CustomerDashboard() {
           </TabsContent>
           <TabsContent value="enquiries">
             <EnquiriesTab userId={user.id} />
+          </TabsContent>
+          <TabsContent value="profile">
+            <AccountProfileTab userId={user.id} email={user.email} />
           </TabsContent>
         </Tabs>
       </div>
