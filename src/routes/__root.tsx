@@ -55,23 +55,50 @@ function NotFoundComponent() {
   );
 }
 
+function isChunkLoadError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /dynamically imported module|Loading chunk|Importing a module script failed|Failed to fetch module/i.test(msg);
+}
+
 function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const detail = error instanceof Error ? error.message : "";
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !isChunkLoadError(error)) return;
+    const key = "ir_chunk_reload_at";
+    const last = Number(window.sessionStorage.getItem(key) || 0);
+    if (Date.now() - last > 15000) {
+      window.sessionStorage.setItem(key, String(Date.now()));
+      window.location.reload();
+    }
+  }, [error]);
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-page px-4 py-10 sm:py-16">
       <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-5 sm:p-8">
         <h1 className="font-display text-2xl font-bold text-primary">This page didn&apos;t load</h1>
-        <p className="mt-2 text-sm text-muted-text">Something went wrong. Try again or return to the homepage.</p>
+        <p className="mt-2 text-sm text-muted-text">
+          Something went wrong. If the site was just updated, please refresh once.
+        </p>
+        {detail && (
+          <p className="mt-3 rounded-[4px] border border-border bg-page px-3 py-2 text-[12px] text-muted-text break-words">
+            {detail.slice(0, 220)}
+          </p>
+        )}
         <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <button
             onClick={() => {
-              router.invalidate();
-              reset();
+              if (typeof window !== "undefined") window.location.reload();
+              else {
+                router.invalidate();
+                reset();
+              }
             }}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover cursor-pointer"
           >
-            Try again
+            Reload page
           </button>
           <a
             href="/"
@@ -194,6 +221,19 @@ function ScriptFontLoader() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPreloadError = () => {
+      const key = "ir_chunk_reload_at";
+      const last = Number(window.sessionStorage.getItem(key) || 0);
+      if (Date.now() - last > 15000) {
+        window.sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    };
+    window.addEventListener("vite:preloadError", onPreloadError);
+    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
