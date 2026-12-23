@@ -1,18 +1,20 @@
 -- =============================================================================
--- IndustryResource — Phase 7 SQL Migration Proposal (FOR OWNER REVIEW ONLY)
+-- IndustryResource — Phase 7 Self-Contained SQL Migration (PASTE-READY)
 -- =============================================================================
--- DO NOT RUN UNTIL REVIEWED & APPROVED.
--- Prerequisite: apply supabase/migrations/20260727180000_matching_reviews_specs.sql
--- first (creates requirement_matches, requirements.city, reviews.requirement_id,
--- reviews.material_order_id, and extended search_machines RPC).
+-- Safe to paste and run ONCE in Supabase SQL Editor for project:
+--   cmrhvsiqlzntxwftfryj
 --
--- Features covered:
---   1. Machine capability filtering on vendors (GIN index + search RPC)
+-- Includes all prerequisites from 20260727180000_matching_reviews_specs.sql
+-- (without the bare RAISE NOTICE syntax errors present in the older files)
+-- and is fully idempotent (IF NOT EXISTS / DROP ... IF EXISTS).
+--
+-- Covers:
+--   1. Machine capability filtering (vendors.machine_list + machine_listings)
 --   2. Requirement auto-matching with transparent match_reasons[]
 --   3. Deal-verified reviews (one per deal) + review reporting & moderation
 -- =============================================================================
 
--- ─── 1. Machine Capability Filtering on Vendors ──────────────────────────────
+-- ─── 1. Machine Capability Filtering ─────────────────────────────────────────
 
 CREATE INDEX IF NOT EXISTS idx_vendors_machine_list_gin
   ON public.vendors
@@ -60,10 +62,108 @@ $$;
 GRANT EXECUTE ON FUNCTION public.search_vendors_by_capability(TEXT, UUID, TEXT, INT)
   TO anon, authenticated;
 
+-- Machine listings JSONB index + extended search RPC
+CREATE INDEX IF NOT EXISTS idx_machine_specs
+  ON public.machine_listings
+  USING gin (specifications jsonb_path_ops);
+
+CREATE OR REPLACE FUNCTION public.search_machines(
+  search_query      TEXT    DEFAULT NULL,
+  filter_category   UUID    DEFAULT NULL,
+  filter_condition  TEXT    DEFAULT NULL,
+  filter_zone       TEXT    DEFAULT NULL,
+  min_price         NUMERIC DEFAULT NULL,
+  max_price         NUMERIC DEFAULT NULL,
+  sort_by           TEXT    DEFAULT 'newest',
+  spec_min_capacity NUMERIC DEFAULT NULL,
+  spec_machine_type TEXT    DEFAULT NULL,
+  spec_material     TEXT    DEFAULT NULL
+)
+RETURNS SETOF public.machine_listings
+LANGUAGE plpgsql
+STABLE
+SECURITY INVOKER
+SET search_path = public
+AS $$
+BEGIN
+  RETURN QUERY
+  SELECT * FROM public.machine_listings
+  WHERE is_active = true AND is_sold = false
+    AND (
+      search_query IS NULL
+      OR to_tsvector(
+        'english',
+        title || ' ' || COALESCE(machine_type, '') || ' ' || COALESCE(brand, '') || ' ' || COALESCE(description, '')
+      ) @@ plainto_tsquery(search_query)
+    )
+    AND (filter_category  IS NULL OR category_id = filter_category)
+    AND (filter_condition IS NULL OR condition = filter_condition)
+    AND (filter_zone      IS NULL OR zone = filter_zone)
+    AND (min_price IS NULL OR asking_price >= min_price)
+    AND (max_price IS NULL OR asking_price <= max_price)
+    AND (spec_machine_type IS NULL OR machine_type ILIKE ('%' || spec_machine_type || '%'))
+    AND (
+      spec_min_capacity IS NULL
+      OR (NULLIF(specifications->>'capacity_tons', '')::NUMERIC >= spec_min_capacity)
+      OR (NULLIF(specifications->>'capacity_kg', '')::NUMERIC >= spec_min_capacity * 1000)
+      OR (NULLIF(specifications->>'tonnage', '')::NUMERIC >= spec_min_capacity)
+    )
+    AND (spec_material IS NULL OR specifications->>'material_compatibility' ILIKE ('%' || spec_material || '%'))
+  ORDER BY is_featured DESC,
+    CASE WHEN sort_by = 'newest'     THEN created_at   END DESC NULLS LAST,
+    CASE WHEN sort_by = 'price_low'  THEN asking_price END ASC  NULLS LAST,
+    CASE WHEN sort_by = 'price_high' THEN asking_price END DESC NULLS LAST;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.search_machines(TEXT, UUID, TEXT, TEXT, NUMERIC, NUMERIC, TEXT, NUMERIC, TEXT, TEXT)
+  TO anon, authenticated;
+
 -- ─── 2. Requirement Auto-Matching with Transparent Reasons ───────────────────
+
+ALTER TABLE public.requirements
+  ADD COLUMN IF NOT EXISTS city TEXT NOT NULL DEFAULT 'Belagavi';
+
+CREATE TABLE IF NOT EXISTS public.requirement_matches (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  requirement_id UUID NOT NULL REFERENCES public.requirements(id) ON DELETE CASCADE,
+  vendor_id      UUID NOT NULL REFERENCES public.vendors(id)      ON DELETE CASCADE,
+  match_score    INT  NOT NULL DEFAULT 0,
+  match_reasons  TEXT[] NOT NULL DEFAULT '{}',
+  seen_at        TIMESTAMPTZ,
+  notified_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (requirement_id, vendor_id)
+);
 
 ALTER TABLE public.requirement_matches
   ADD COLUMN IF NOT EXISTS match_reasons TEXT[] NOT NULL DEFAULT '{}';
+
+GRANT SELECT, UPDATE ON public.requirement_matches TO authenticated;
+GRANT ALL ON public.requirement_matches TO service_role;
+ALTER TABLE public.requirement_matches ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Vendor sees own matches" ON public.requirement_matches;
+CREATE POLICY "Vendor sees own matches"
+  ON public.requirement_matches FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) IN (SELECT user_id FROM public.vendors WHERE id = vendor_id));
+
+DROP POLICY IF EXISTS "Buyer sees matches for own requirement" ON public.requirement_matches;
+CREATE POLICY "Buyer sees matches for own requirement"
+  ON public.requirement_matches FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) IN (SELECT customer_id FROM public.requirements WHERE id = requirement_id));
+
+DROP POLICY IF EXISTS "Vendor marks match seen" ON public.requirement_matches;
+CREATE POLICY "Vendor marks match seen"
+  ON public.requirement_matches FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) IN (SELECT user_id FROM public.vendors WHERE id = vendor_id))
+  WITH CHECK ((select auth.uid()) IN (SELECT user_id FROM public.vendors WHERE id = vendor_id));
+
+CREATE INDEX IF NOT EXISTS idx_req_matches_vendor ON public.requirement_matches(vendor_id, notified_at DESC);
+CREATE INDEX IF NOT EXISTS idx_req_matches_req    ON public.requirement_matches(requirement_id);
+CREATE INDEX IF NOT EXISTS idx_req_matches_unseen ON public.requirement_matches(vendor_id) WHERE seen_at IS NULL;
 
 CREATE OR REPLACE FUNCTION public.match_vendors_on_requirement()
 RETURNS TRIGGER
@@ -72,7 +172,6 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  -- Always scope trigger to authenticated owner matching
   IF NEW.category_id IS NULL THEN
     RETURN NEW;
   END IF;
@@ -82,7 +181,7 @@ BEGIN
     NEW.id,
     v.id,
     (
-      3 -- category match
+      3
       + CASE WHEN v.zone::TEXT = NEW.zone_preference AND NEW.zone_preference IS NOT NULL THEN 2 ELSE 0 END
       + CASE WHEN v.is_verified THEN 1 ELSE 0 END
       + CASE
@@ -124,13 +223,18 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION public.match_vendors_on_requirement() FROM PUBLIC, anon, authenticated;
 
+DROP TRIGGER IF EXISTS trg_match_vendors ON public.requirements;
+CREATE TRIGGER trg_match_vendors
+  AFTER INSERT ON public.requirements
+  FOR EACH ROW EXECUTE FUNCTION public.match_vendors_on_requirement();
+
 -- ─── 3. Deal-Verified Reviews + Reporting & Moderation ───────────────────────
 
--- Link reviews to direct enquiries as a third verified deal path
 ALTER TABLE public.reviews
-  ADD COLUMN IF NOT EXISTS enquiry_id UUID REFERENCES public.enquiries(id) ON DELETE SET NULL;
+  ADD COLUMN IF NOT EXISTS requirement_id    UUID REFERENCES public.requirements(id)    ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS material_order_id UUID REFERENCES public.material_orders(id) ON DELETE SET NULL,
+  ADD COLUMN IF NOT EXISTS enquiry_id        UUID REFERENCES public.enquiries(id)       ON DELETE SET NULL;
 
--- Moderation status on reviews
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'review_moderation_t') THEN
@@ -141,7 +245,8 @@ END $$;
 ALTER TABLE public.reviews
   ADD COLUMN IF NOT EXISTS moderation_status public.review_moderation_t NOT NULL DEFAULT 'published';
 
--- One review per real deal (requirement, material_order, or enquiry)
+-- Relax old per-(vendor, customer) constraint so one review is allowed per real deal
+ALTER TABLE public.reviews DROP CONSTRAINT IF EXISTS reviews_vendor_id_customer_id_key;
 DROP INDEX IF EXISTS reviews_unique_per_transaction;
 CREATE UNIQUE INDEX IF NOT EXISTS reviews_unique_per_deal
   ON public.reviews (
@@ -150,7 +255,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS reviews_unique_per_deal
     COALESCE(requirement_id::TEXT, material_order_id::TEXT, enquiry_id::TEXT, 'none')
   );
 
--- Server-side trigger: NEVER trust client-supplied is_verified = true!
+CREATE INDEX IF NOT EXISTS idx_reviews_requirement
+  ON public.reviews(requirement_id) WHERE requirement_id IS NOT NULL;
+
+-- Server-side trigger: NEVER trust client-supplied is_verified = true
 CREATE OR REPLACE FUNCTION public.verify_review_deal()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -198,7 +306,6 @@ CREATE TRIGGER trg_verify_review_deal
   BEFORE INSERT ON public.reviews
   FOR EACH ROW EXECUTE FUNCTION public.verify_review_deal();
 
--- Hide moderated reviews from public SELECT while keeping them visible to author & admin
 DROP POLICY IF EXISTS "Reviews public read" ON public.reviews;
 CREATE POLICY "Reviews public read"
   ON public.reviews FOR SELECT
@@ -220,17 +327,18 @@ CREATE TABLE IF NOT EXISTS public.review_reports (
   UNIQUE (review_id, reporter_id)
 );
 
-GRANT SELECT, INSERT ON public.review_reports TO authenticated;
-GRANT UPDATE, DELETE ON public.review_reports TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.review_reports TO authenticated;
 GRANT ALL ON public.review_reports TO service_role;
 
 ALTER TABLE public.review_reports ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Authenticated users can report a review" ON public.review_reports;
 CREATE POLICY "Authenticated users can report a review"
   ON public.review_reports FOR INSERT
   TO authenticated
   WITH CHECK ((select auth.uid()) = reporter_id);
 
+DROP POLICY IF EXISTS "Reporter or admin reads review reports" ON public.review_reports;
 CREATE POLICY "Reporter or admin reads review reports"
   ON public.review_reports FOR SELECT
   TO authenticated
@@ -239,6 +347,7 @@ CREATE POLICY "Reporter or admin reads review reports"
     OR public.has_role((select auth.uid()), 'admin')
   );
 
+DROP POLICY IF EXISTS "Admin moderates review reports" ON public.review_reports;
 CREATE POLICY "Admin moderates review reports"
   ON public.review_reports FOR UPDATE
   TO authenticated
