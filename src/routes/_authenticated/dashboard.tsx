@@ -26,6 +26,8 @@ import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { compressImageFile } from "@/lib/form-utils";
 import { VendorProfileEditor } from "@/components/dashboard/vendor-profile-editor";
 import { EditMachineDialog, EditMaterialDialog } from "@/components/dashboard/listing-edit-dialogs";
+import { z } from "zod";
+import { SendQuoteDialog, type QuoteTargetRequirement } from "@/components/send-quote-dialog";
 import { toast } from "sonner";
 import { useRef } from "react";
 
@@ -63,6 +65,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  validateSearch: z.object({ tab: z.string().optional() }),
   component: VendorDashboard,
 });
 
@@ -186,6 +189,9 @@ function VendorDashboard() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const { tab } = Route.useSearch();
+  const validTabs = ["listings", "profile", "enquiries", "orders", "photos", "matched-reqs"];
+  const activeTab = tab && validTabs.includes(tab) ? tab : "listings";
 
   // ── vendor
   const { data: vendor, isLoading: vendorLoading } = useQuery({
@@ -279,7 +285,10 @@ function VendorDashboard() {
       <div className="ir-container flex-1 py-6 space-y-6">
         <VendorOverviewBanner vendor={vendor as any} />
 
-        <Tabs defaultValue="listings">
+        <Tabs
+          value={activeTab}
+          onValueChange={(next) => navigate({ search: { tab: next === "listings" ? undefined : next } as never })}
+        >
           <TabsList className="mb-6 flex h-auto w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="listings" className="min-h-[40px] gap-1.5">
               <Package className="h-3.5 w-3.5" />
@@ -1772,6 +1781,7 @@ function VendorOverviewBanner({
 }
 
 function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof useQueryClient> }) {
+  const [quoteTarget, setQuoteTarget] = useState<QuoteTargetRequirement | null>(null);
   const { data: matches = [], isLoading } = useQuery({
     enabled: ENABLE_MATCHED_REQS,
     queryKey: ["vendor-matched-requirements", vendorId],
@@ -1866,22 +1876,34 @@ function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: Return
                 <div className="text-xs text-muted-foreground">
                   Posted by: <strong>{req.customer?.full_name || "Verified Industrial Buyer"}</strong>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {isUnseen && (
                     <Button size="sm" variant="ghost" onClick={() => markAsSeen(m.id)}>
                       Mark as read
                     </Button>
                   )}
-                  {waUrl ? (
-                    <Button asChild size="sm" className="bg-green-600 hover:bg-green-700 text-white gap-1.5" onClick={() => markAsSeen(m.id)}>
+                  <Button
+                    size="sm"
+                    variant="action"
+                    onClick={() => {
+                      void markAsSeen(m.id);
+                      setQuoteTarget({
+                        id: req.id,
+                        title: req.title,
+                        quantity: req.quantity,
+                        budget_range: req.budget_range,
+                        zone_preference: req.zone_preference,
+                      });
+                    }}
+                  >
+                    Send quote
+                  </Button>
+                  {waUrl && (
+                    <Button asChild size="sm" variant="whatsapp" className="gap-1.5" onClick={() => markAsSeen(m.id)}>
                       <a href={waUrl} target="_blank" rel="noopener noreferrer">
                         <MessageSquare className="h-4 w-4" />
-                        Send Quote on WhatsApp
+                        WhatsApp
                       </a>
-                    </Button>
-                  ) : (
-                    <Button size="sm" variant="outline" onClick={() => markAsSeen(m.id)}>
-                      View Details
                     </Button>
                   )}
                 </div>
@@ -1890,6 +1912,13 @@ function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: Return
           );
         })}
       </div>
+
+      {quoteTarget && (
+        <SendQuoteDialog
+          requirement={quoteTarget}
+          onClose={() => setQuoteTarget(null)}
+        />
+      )}
     </div>
   );
 }

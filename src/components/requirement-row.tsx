@@ -20,7 +20,13 @@ function formatDate(iso: string) {
 }
 
 /** Stacked mobile row for open requirements. */
-export function RequirementMobileRow({ r }: { r: RequirementRowData }) {
+export function RequirementMobileRow({
+  r,
+  onSendQuote,
+}: {
+  r: RequirementRowData;
+  onSendQuote?: (r: RequirementRowData) => void;
+}) {
   const zone = r.zone_preference ? `${r.zone_preference}${r.city ? `, ${r.city}` : ""}` : r.city || "Belagavi";
   return (
     <div className="border-b border-border bg-surface p-4 last:border-b-0">
@@ -57,16 +63,28 @@ export function RequirementMobileRow({ r }: { r: RequirementRowData }) {
         </div>
       </dl>
       <div className="mt-3">
-        <Button asChild variant="action" size="touch" className="w-full">
-          <Link to="/requirements">Send quote</Link>
-        </Button>
+        {onSendQuote ? (
+          <Button variant="action" size="touch" className="w-full" onClick={() => onSendQuote(r)}>
+            Send quote
+          </Button>
+        ) : (
+          <Button asChild variant="action" size="touch" className="w-full">
+            <Link to="/requirements" search={{ quote: r.id } as never}>Send quote</Link>
+          </Button>
+        )}
       </div>
     </div>
   );
 }
 
 /** Desktop table row for open requirements. */
-export function RequirementTableRow({ r }: { r: RequirementRowData }) {
+export function RequirementTableRow({
+  r,
+  onSendQuote,
+}: {
+  r: RequirementRowData;
+  onSendQuote?: (r: RequirementRowData) => void;
+}) {
   const zone = r.zone_preference ? `${r.zone_preference}${r.city ? `, ${r.city}` : ""}` : r.city || "Belagavi";
   return (
     <tr className="border-t border-border transition-colors hover:bg-page">
@@ -100,9 +118,15 @@ export function RequirementTableRow({ r }: { r: RequirementRowData }) {
         </span>
       </td>
       <td className="px-4 py-3 text-right align-top whitespace-nowrap">
-        <Button asChild variant="action" size="sm">
-          <Link to="/requirements">Send quote</Link>
-        </Button>
+        {onSendQuote ? (
+          <Button variant="action" size="sm" onClick={() => onSendQuote(r)}>
+            Send quote
+          </Button>
+        ) : (
+          <Button asChild variant="action" size="sm">
+            <Link to="/requirements" search={{ quote: r.id } as never}>Send quote</Link>
+          </Button>
+        )}
       </td>
     </tr>
   );

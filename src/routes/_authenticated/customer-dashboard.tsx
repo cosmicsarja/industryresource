@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
 import { AccountProfileTab, MyRequirementsTab } from "@/components/dashboard/customer-tabs";
 import { toast } from "sonner";
 import { ClipboardList, User as UserIcon, FilePlus2 } from "lucide-react";
@@ -33,6 +34,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/customer-dashboard")({
+  validateSearch: z.object({ tab: z.string().optional() }),
   head: () => ({ meta: [{ title: "My Dashboard | IndustryResource" }] }),
   component: CustomerDashboard,
 });
@@ -169,6 +171,9 @@ function StatusBadge({ status }: { status: string }) {
 function CustomerDashboard() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { tab } = Route.useSearch();
+  const validTabs = ["saved", "requirements", "orders", "machine-orders", "enquiries", "profile"];
+  const activeTab = tab && validTabs.includes(tab) ? tab : "saved";
 
   if (loading) {
     return (
@@ -229,7 +234,10 @@ function CustomerDashboard() {
 
       {/* Tabs */}
       <div className="ir-container flex-1 py-6">
-        <Tabs defaultValue="saved">
+        <Tabs
+          value={activeTab}
+          onValueChange={(next) => navigate({ search: { tab: next === "saved" ? undefined : next } as never })}
+        >
           <TabsList className="mb-6 grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
             <TabsTrigger value="saved" className="min-h-[42px] gap-1.5">
               <Heart className="h-3.5 w-3.5" />

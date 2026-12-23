@@ -18,6 +18,7 @@ import {
   RequirementTableRow,
   type RequirementRowData,
 } from "@/components/requirement-row";
+import { SendQuoteDialog, type QuoteTargetRequirement } from "@/components/send-quote-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useCategories, ZONES } from "@/lib/marketplace";
 import { useLanguage } from "@/lib/i18n";
@@ -33,6 +34,7 @@ const searchSchema = z.object({
   urgent: z.coerce.boolean().optional(),
   sort: z.enum(["newest", "urgent"]).optional(),
   page: z.coerce.number().int().min(1).optional(),
+  quote: z.string().optional(),
 });
 
 export const Route = createFileRoute("/requirements")({
@@ -57,6 +59,7 @@ function RequirementsPage() {
   const navigate = Route.useNavigate();
   const { t } = useLanguage();
   const [qInput, setQInput] = useState(sp.q ?? "");
+  const [quoteTarget, setQuoteTarget] = useState<QuoteTargetRequirement | null>(null);
 
   useEffect(() => {
     setQInput(sp.q ?? "");
@@ -122,6 +125,26 @@ function RequirementsPage() {
   const reqs = result?.rows ?? [];
   const total = result?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // Auto-open quote dialog when arriving from home page /auth redirect (?quote=<id>)
+  useEffect(() => {
+    if (!sp.quote) return;
+    const found = reqs.find((r) => r.id === sp.quote);
+    if (found) {
+      setQuoteTarget(found);
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from("requirements")
+      .select("id,title,quantity,budget_range,zone_preference")
+      .eq("id", sp.quote)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data) setQuoteTarget(data);
+      });
+    return () => { cancelled = true; };
+  }, [sp.quote, reqs]);
 
   const chips: FilterChip[] = [];
   if (sp.q) chips.push({ key: "q", label: `Search: "${sp.q}"`, onRemove: () => setFilter({ q: undefined }) });
@@ -282,14 +305,14 @@ function RequirementsPage() {
                     </thead>
                     <tbody>
                       {reqs.map((r) => (
-                        <RequirementTableRow key={r.id} r={r} />
+                        <RequirementTableRow key={r.id} r={r} onSendQuote={(row) => setQuoteTarget(row)} />
                       ))}
                     </tbody>
                   </table>
                 </div>
                 <div className="md:hidden">
                   {reqs.map((r) => (
-                    <RequirementMobileRow key={r.id} r={r} />
+                    <RequirementMobileRow key={r.id} r={r} onSendQuote={(row) => setQuoteTarget(row)} />
                   ))}
                 </div>
               </div>
@@ -309,6 +332,16 @@ function RequirementsPage() {
       </div>
 
       <Footer />
+
+      {quoteTarget && (
+        <SendQuoteDialog
+          requirement={quoteTarget}
+          onClose={() => {
+            setQuoteTarget(null);
+            if (sp.quote) setFilter({ quote: undefined }, false);
+          }}
+        />
+      )}
     </div>
   );
 }
