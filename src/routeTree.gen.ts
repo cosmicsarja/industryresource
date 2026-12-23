@@ -21,6 +21,7 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as RegisterVendorRouteImport } from './routes/register-vendor'
 import { Route as RequirementsRouteImport } from './routes/requirements'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCustomerDashboardRouteImport } from './routes/_authenticated/customer-dashboard'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPostRequirementRouteImport } from './routes/_authenticated/post-requirement'
@@ -93,6 +94,11 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCustomerDashboardRoute =
   AuthenticatedCustomerDashboardRouteImport.update({
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/register-vendor': typeof RegisterVendorRoute
   '/requirements': typeof RequirementsRoute
   '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/customer-dashboard': typeof AuthenticatedCustomerDashboardRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-requirement': typeof AuthenticatedPostRequirementRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/register-vendor': typeof RegisterVendorRoute
   '/requirements': typeof RequirementsRoute
   '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/customer-dashboard': typeof AuthenticatedCustomerDashboardRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-requirement': typeof AuthenticatedPostRequirementRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/register-vendor': typeof RegisterVendorRoute
   '/requirements': typeof RequirementsRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/customer-dashboard': typeof AuthenticatedCustomerDashboardRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/post-requirement': typeof AuthenticatedPostRequirementRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/register-vendor'
     | '/requirements'
     | '/terms'
+    | '/admin'
     | '/customer-dashboard'
     | '/dashboard'
     | '/post-requirement'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/register-vendor'
     | '/requirements'
     | '/terms'
+    | '/admin'
     | '/customer-dashboard'
     | '/dashboard'
     | '/post-requirement'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/register-vendor'
     | '/requirements'
     | '/terms'
+    | '/_authenticated/admin'
     | '/_authenticated/customer-dashboard'
     | '/_authenticated/dashboard'
     | '/_authenticated/post-requirement'
@@ -433,6 +445,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/customer-dashboard': {
       id: '/_authenticated/customer-dashboard'
       path: '/customer-dashboard'
@@ -528,6 +547,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCustomerDashboardRoute: typeof AuthenticatedCustomerDashboardRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPostRequirementRoute: typeof AuthenticatedPostRequirementRoute
@@ -539,6 +559,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCustomerDashboardRoute: AuthenticatedCustomerDashboardRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPostRequirementRoute: AuthenticatedPostRequirementRoute,

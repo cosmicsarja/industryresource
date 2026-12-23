@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/auth/reset-password")({
   head: () => ({ meta: [{ title: "Reset Password | IndustryResource" }] }),
@@ -93,8 +94,8 @@ function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="container mx-auto flex flex-1 items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-sm">
+      <main className="ir-container flex flex-1 items-center justify-center py-10">
+        <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-6">
 
           {/* LOADING */}
           {pageState === "loading" && (
@@ -107,8 +108,8 @@ function ResetPasswordPage() {
           {/* INVALID / EXPIRED LINK */}
           {pageState === "invalid" && (
             <div className="space-y-4 py-4 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-3xl">
-                ⚠️
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-[4px] border border-danger/25 bg-danger-bg text-danger">
+                <AlertTriangle className="h-6 w-6" aria-hidden="true" />
               </div>
               <h1 className="font-display text-2xl font-bold">Link expired or invalid</h1>
               <p className="text-sm text-muted-foreground">
@@ -170,8 +171,8 @@ function ResetPasswordPage() {
           {/* SUCCESS */}
           {pageState === "success" && (
             <div className="space-y-3 py-4 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-3xl">
-                ✅
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-[4px] border border-success/25 bg-success-bg text-success">
+                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
               <h1 className="font-display text-2xl font-bold">Password updated!</h1>
               <p className="text-sm text-muted-foreground">

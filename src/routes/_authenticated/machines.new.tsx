@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/use-auth";
 import { useCategories, useMyVendor, ZONES, CONDITIONS, slugify } from "@/lib/marketplace";
 import { MACHINE_SPECS_CONFIG, COMMON_MACHINE_TYPES } from "@/lib/specs-config";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImageFile } from "@/lib/form-utils";
 import { toast } from "sonner";
 import { Trash2, Plus, Upload, X } from "lucide-react";
 
@@ -245,7 +246,17 @@ function NewMachine() {
             <h2 className="font-display font-bold">Photos</h2>
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-card p-6 text-sm text-muted-foreground hover:border-primary/40">
               <Upload className="h-4 w-4" /> Click to upload photos
-              <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])])} />
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={async (e) => {
+                  const raw = Array.from(e.target.files ?? []);
+                  const compressed = await Promise.all(raw.map((f) => compressImageFile(f, { maxWidth: 1200, quality: 0.82 })));
+                  setFiles((prev) => [...prev, ...compressed]);
+                }}
+              />
             </label>
             {files.length > 0 && (
               <div className="grid grid-cols-4 gap-2">

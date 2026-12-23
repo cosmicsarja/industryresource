@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/lib/use-auth";
 import { useCategories, useMyVendor, ZONES, UNITS, slugify } from "@/lib/marketplace";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImageFile } from "@/lib/form-utils";
 import { toast } from "sonner";
 import { Trash2, Plus, Upload, X, Info } from "lucide-react";
 
@@ -126,8 +127,8 @@ function NewMaterial() {
               <Switch checked={form.allow_online_payment} onCheckedChange={(v) => setForm({ ...form, allow_online_payment: v })} />
               <div className="text-sm">
                 <p className="font-medium">Allow online payments (Razorpay)</p>
-                <p className="mt-0.5 flex items-start gap-1 text-xs text-muted-foreground">
-                  <Info className="mt-0.5 h-3 w-3" /> Platform charges 4% commission on online orders. Enquiry-only listings have no commission.
+                <p className="mt-0.5 flex items-start gap-1 text-[13px] text-muted-text">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Online checkout currently applies a 2% platform fee. Enquiry-only listings have no fee.
                 </p>
               </div>
             </div>
@@ -159,7 +160,17 @@ function NewMaterial() {
             <h2 className="font-display font-bold">Photos</h2>
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-card p-6 text-sm text-muted-foreground hover:border-primary/40">
               <Upload className="h-4 w-4" /> Click to upload photos
-              <input type="file" multiple accept="image/*" className="hidden" onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])])} />
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={async (e) => {
+                  const raw = Array.from(e.target.files ?? []);
+                  const compressed = await Promise.all(raw.map((f) => compressImageFile(f, { maxWidth: 1200, quality: 0.82 })));
+                  setFiles((prev) => [...prev, ...compressed]);
+                }}
+              />
             </label>
             {files.length > 0 && (
               <div className="grid grid-cols-4 gap-2">

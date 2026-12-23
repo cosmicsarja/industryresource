@@ -17,8 +17,15 @@ import {
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { compatibleSupabase } from "@/integrations/supabase/client-compat";
+import { compressImageFile } from "@/lib/form-utils";
 import { toast } from "sonner";
 import { useRef } from "react";
+
+/**
+ * Enable after applying migrations 20260716120000 (machine_orders) and
+ * 20260727180000 (requirement_matches) to avoid 404 console errors on live DB.
+ */
+const ENABLE_EXTENDED_DASHBOARD_TABLES = false;
 import {
   Package,
   MessageSquare,
@@ -42,6 +49,8 @@ import {
   Star,
   Upload,
   Camera,
+  Phone,
+  ShieldCheck,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -176,7 +185,9 @@ function VendorDashboard() {
       if (!user?.id) return null;
       const { data } = await supabase
         .from("vendors")
-        .select("id,business_name,slug,zone,subscription_plan")
+        .select(
+          "id,business_name,slug,description,category_id,zone,full_address,phone,whatsapp,machine_list,working_hours,subscription_plan,subscription_expires_at,is_verified",
+        )
         .eq("user_id", user.id)
         .maybeSingle();
       return data;
@@ -250,20 +261,14 @@ function VendorDashboard() {
       </div>
 
       {/* Tabs */}
-      <div className="container mx-auto flex-1 px-4 py-6">
-        <Tabs defaultValue="matched-reqs">
-          <TabsList className="mb-6 grid w-full max-w-2xl grid-cols-5">
-            <TabsTrigger value="matched-reqs" className="gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-primary" />
-              Matched Leads
-            </TabsTrigger>
-            <TabsTrigger value="photos" className="gap-1.5">
-              <Camera className="h-3.5 w-3.5" />
-              Photos
-            </TabsTrigger>
+      <div className="ir-container flex-1 py-6 space-y-6">
+        <VendorOverviewBanner vendor={vendor as any} />
+
+        <Tabs defaultValue="listings">
+          <TabsList className="mb-6 flex h-auto w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="listings" className="gap-1.5">
               <Package className="h-3.5 w-3.5" />
-              My Listings
+              My listings
             </TabsTrigger>
             <TabsTrigger value="enquiries" className="gap-1.5">
               <MessageSquare className="h-3.5 w-3.5" />
@@ -272,6 +277,14 @@ function VendorDashboard() {
             <TabsTrigger value="orders" className="gap-1.5">
               <ShoppingCart className="h-3.5 w-3.5" />
               Orders
+            </TabsTrigger>
+            <TabsTrigger value="photos" className="gap-1.5">
+              <Camera className="h-3.5 w-3.5" />
+              Photos
+            </TabsTrigger>
+            <TabsTrigger value="matched-reqs" className="gap-1.5">
+              <TrendingUp className="h-3.5 w-3.5 text-primary" />
+              Matched leads
             </TabsTrigger>
           </TabsList>
 
@@ -544,16 +557,30 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
 function EnquiriesTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof useQueryClient> }) {
   const [subTab, setSubTab] = useState<"machine" | "material">("machine");
 
+  const { data: myMachineIds = [] } = useQuery({
+    queryKey: ["my-machine-ids", vendorId],
+    queryFn: async () => {
+      const { data } = await supabase.from("machine_listings").select("id").eq("vendor_id", vendorId);
+      return (data ?? []).map((r) => r.id);
+    },
+  });
+
+  const { data: myMaterialIds = [] } = useQuery({
+    queryKey: ["my-material-ids", vendorId],
+    queryFn: async () => {
+      const { data } = await supabase.from("material_listings").select("id").eq("vendor_id", vendorId);
+      return (data ?? []).map((r) => r.id);
+    },
+  });
+
   const { data: machineEnq = [], isLoading: meLoading } = useQuery({
-    queryKey: ["my-machine-enquiries", vendorId],
+    enabled: myMachineIds.length > 0,
+    queryKey: ["my-machine-enquiries", vendorId, myMachineIds],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("machine_enquiries")
         .select("id,buyer_name,buyer_phone,message,offered_price,status,created_at,machine:machine_listings(title,slug)")
-        .in(
-          "machine_id",
-          (await supabase.from("machine_listings").select("id").eq("vendor_id", vendorId)).data?.map((r) => r.id) ?? []
-        )
+        .in("machine_id", myMachineIds)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as MachineEnquiry[];
@@ -561,15 +588,13 @@ function EnquiriesTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeo
   });
 
   const { data: materialEnq = [], isLoading: matELoading } = useQuery({
-    queryKey: ["my-material-enquiries", vendorId],
+    enabled: myMaterialIds.length > 0,
+    queryKey: ["my-material-enquiries", vendorId, myMaterialIds],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("material_enquiries")
         .select("id,buyer_name,buyer_phone,message,requested_quantity,status,created_at,material:material_listings(title,slug)")
-        .in(
-          "material_id",
-          (await supabase.from("material_listings").select("id").eq("vendor_id", vendorId)).data?.map((r) => r.id) ?? []
-        )
+        .in("material_id", myMaterialIds)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as MaterialEnquiry[];
@@ -644,10 +669,10 @@ function EnquiriesTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeo
                     {e.message && <p className="mt-2 text-sm text-foreground">{e.message}</p>}
                   </div>
                   <div className="flex items-center gap-2">
-                    <a href={`tel:${e.buyer_phone}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:border-primary/40 hover:bg-muted">
-                      📞 Call
+                    <a href={`tel:${e.buyer_phone}`} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] border border-input-border bg-surface px-3 text-[13px] font-medium text-ink hover:border-primary hover:bg-muted">
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" /> Call
                     </a>
-                    <a href={`https://wa.me/91${e.buyer_phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-green-600 px-3 text-xs font-medium text-white hover:bg-green-700">
+                    <a href={`https://wa.me/91${e.buyer_phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] bg-whatsapp px-3 text-[13px] font-medium text-whatsapp-foreground hover:bg-whatsapp-hover">
                       WhatsApp
                     </a>
                   </div>
@@ -696,10 +721,10 @@ function EnquiriesTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeo
                     {e.message && <p className="mt-2 text-sm text-foreground">{e.message}</p>}
                   </div>
                   <div className="flex items-center gap-2">
-                    <a href={`tel:${e.buyer_phone}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:border-primary/40 hover:bg-muted">
-                      📞 Call
+                    <a href={`tel:${e.buyer_phone}`} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] border border-input-border bg-surface px-3 text-[13px] font-medium text-ink hover:border-primary hover:bg-muted">
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" /> Call
                     </a>
-                    <a href={`https://wa.me/91${e.buyer_phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-green-600 px-3 text-xs font-medium text-white hover:bg-green-700">
+                    <a href={`https://wa.me/91${e.buyer_phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] bg-whatsapp px-3 text-[13px] font-medium text-whatsapp-foreground hover:bg-whatsapp-hover">
                       WhatsApp
                     </a>
                   </div>
@@ -747,6 +772,7 @@ function OrdersTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof u
 
   // ── Machine orders ──
   const { data: machineOrders = [], isLoading: machLoading } = useQuery({
+    enabled: ENABLE_EXTENDED_DASHBOARD_TABLES,
     queryKey: ["my-machine-orders", vendorId],
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1087,15 +1113,16 @@ function PhotosTab({
         continue;
       }
 
-      // Build a unique storage path: {vendor_id}/{uuid}-{sanitized-filename}
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+      // Compress photo client-side before upload
+      const uploadFile = await compressImageFile(file, { maxWidth: 1200, quality: 0.82 });
+      const ext = uploadFile.name.split(".").pop()?.toLowerCase() ?? "webp";
       const uuid = crypto.randomUUID();
       const storagePath = `${vendorId}/${uuid}.${ext}`;
 
       // Upload to Supabase Storage
       const { error: upErr } = await supabase.storage
         .from("vendor-photos")
-        .upload(storagePath, file, { upsert: false });
+        .upload(storagePath, uploadFile, { upsert: false });
 
       if (upErr) {
         toast.error(`Upload failed for "${file.name}": ${upErr.message}`);
@@ -1345,11 +1372,112 @@ function PhotosTab({
   );
 }
 
+function VendorOverviewBanner({
+  vendor,
+}: {
+  vendor: {
+    id: string;
+    slug: string;
+    description?: string | null;
+    category_id?: string | null;
+    zone?: string | null;
+    full_address?: string | null;
+    phone?: string | null;
+    whatsapp?: string | null;
+    machine_list?: unknown;
+    working_hours?: unknown;
+    subscription_plan: string;
+    subscription_expires_at?: string | null;
+    is_verified?: boolean;
+  };
+}) {
+  const { data: photoCount = 0 } = useQuery({
+    queryKey: ["my-vendor-photo-count", vendor.id],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("vendor_photos")
+        .select("id", { count: "exact", head: true })
+        .eq("vendor_id", vendor.id);
+      return count ?? 0;
+    },
+  });
+
+  const checks = [
+    { label: "Description", done: Boolean(vendor.description?.trim()) },
+    { label: "Category & zone", done: Boolean(vendor.category_id && vendor.zone) },
+    { label: "Phone / WhatsApp", done: Boolean(vendor.phone || vendor.whatsapp) },
+    { label: "Address", done: Boolean(vendor.full_address?.trim()) },
+    { label: "Machines list", done: Array.isArray(vendor.machine_list) && vendor.machine_list.length > 0 },
+    { label: "Working hours", done: Boolean(vendor.working_hours) },
+    { label: "Workshop photos", done: photoCount > 0 },
+  ];
+  const completed = checks.filter((c) => c.done).length;
+  const pct = Math.round((completed / checks.length) * 100);
+  const missing = checks.filter((c) => !c.done).map((c) => c.label);
+  const photoLimit = PLAN_PHOTO_LIMITS[vendor.subscription_plan] ?? 3;
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="rounded-[6px] border border-border bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-bold text-primary">Profile completeness</h2>
+          <span className="font-display text-lg font-bold text-ink tabular-nums">{pct}%</span>
+        </div>
+        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-[4px] bg-muted">
+          <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-2 text-[13px] text-muted-text">
+          {missing.length === 0
+            ? "All key workshop fields are filled out."
+            : `Missing: ${missing.join(", ")}`}
+        </p>
+        <div className="mt-3">
+          <Button asChild variant="outline" size="sm">
+            <Link to="/vendor/$slug" params={{ slug: vendor.slug }}>
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              View public profile
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      <div className="rounded-[6px] border border-border bg-surface p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-base font-bold text-primary">Plan &amp; verification</h2>
+          <span className="rounded-[4px] border border-border bg-page px-2 py-0.5 text-[13px] font-semibold capitalize text-ink">
+            {vendor.subscription_plan}
+          </span>
+        </div>
+        <div className="mt-3 space-y-1.5 text-[13px] text-muted-text">
+          <p>
+            Photos used: <strong className="text-ink tabular-nums">{photoCount} / {photoLimit}</strong>
+          </p>
+          <p className="flex items-center gap-1.5">
+            <ShieldCheck className={`h-4 w-4 shrink-0 ${vendor.is_verified ? "text-success" : "text-muted-text"}`} aria-hidden="true" />
+            <span>
+              {vendor.is_verified ? "Verified workshop" : "Not verified yet (checked separately from paid plans)"}
+            </span>
+          </p>
+          {vendor.subscription_expires_at && (
+            <p>
+              Renewal date:{" "}
+              <strong className="text-ink tabular-nums">
+                {new Date(vendor.subscription_expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+              </strong>
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof useQueryClient> }) {
   const { data: matches = [], isLoading } = useQuery({
+    enabled: ENABLE_EXTENDED_DASHBOARD_TABLES,
     queryKey: ["vendor-matched-requirements", vendorId],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await compatibleSupabase
         .from("requirement_matches")
         .select("*, requirement:requirements(*, category:categories(name), customer:profiles(full_name, phone, whatsapp_number))")
         .eq("vendor_id", vendorId)

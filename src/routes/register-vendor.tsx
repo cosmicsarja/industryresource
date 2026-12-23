@@ -12,8 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/use-auth";
-import { CheckCircle2, Plus, Trash2, Upload, Image, X } from "lucide-react";
-import { CITY_ZONES, CITIES } from "@/lib/marketplace";
+import { CheckCircle2, Plus, Trash2, Upload, Image, X, AlertCircle } from "lucide-react";
+import { ZONES } from "@/lib/marketplace";
+import { compressImageFile, useFormDraft } from "@/lib/form-utils";
 
 export const Route = createFileRoute("/register-vendor")({
   head: () => ({ meta: [{ title: "List Your Business | IndustryResource" }] }),
@@ -21,13 +22,36 @@ export const Route = createFileRoute("/register-vendor")({
 });
 
 const PLANS = [
-  { name: "free", price: "₹0", features: ["Basic listing", "3 photos", "WhatsApp button"] },
-  { name: "standard", price: "₹1,500/yr", features: ["10 photos", "Analytics", "Enhanced profile"] },
-  { name: "premium", price: "₹4,000/yr", features: ["25 photos", "Priority ranking", "Verified badge"] },
-  { name: "gold", price: "₹8,000/yr", features: ["50 photos", "Priority leads", "Dedicated support"] },
-];
+  {
+    name: "free",
+    label: "Free",
+    price: "₹0",
+    features: ["Basic workshop listing", "3 photos", "WhatsApp button", "Verification upon check"],
+  },
+  {
+    name: "premium",
+    label: "Premium",
+    price: "₹4,000/yr",
+    features: ["Full profile", "25 photos", "Priority ranking", "Homepage feature", "Verification upon document check*"],
+  },
+] as const;
 
 interface Machine { name: string; count: string; brand: string }
+
+const INITIAL_VENDOR_FORM = {
+  business_name: "",
+  category_id: "",
+  zone: "Udyambag",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  established_year: "",
+  employee_count: "",
+  full_address: "",
+  description: "",
+  description_kn: "",
+  subscription_plan: "free" as "free" | "premium",
+};
 
 function slugify(s: string) {
   return s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
@@ -40,14 +64,16 @@ function RegisterVendorPage() {
   const [busy, setBusy] = useState(false);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const photoInputRef = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState({
-    business_name: "", category_id: "", city: CITIES[0] ?? "Belagavi", zone: "Other", phone: "", whatsapp: "", email: "",
-    established_year: "", employee_count: "", full_address: "",
-    description: "", description_kn: "",
-    subscription_plan: "free" as "free" | "standard" | "premium" | "gold",
-  });
+  const [form, setForm, clearDraft, hasDraft] = useFormDraft("ir_draft_register_vendor_v1", INITIAL_VENDOR_FORM);
   const [machines, setMachines] = useState<Machine[]>([{ name: "", count: "", brand: "" }]);
+
+  useEffect(() => {
+    return () => {
+      photoPreviews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [photoPreviews]);
 
   useEffect(() => { if (!loading && !user) navigate({ to: "/auth" }); }, [loading, user, navigate]);
 
@@ -59,23 +85,44 @@ function RegisterVendorPage() {
     },
   });
 
-  const next = () => setStep((s) => Math.min(5, s + 1));
+  const next = () => {
+    if (step === 1) {
+      const nextErrors: Record<string, string> = {};
+      if (!form.business_name.trim()) nextErrors.business_name = "Enter your workshop or business name.";
+      if (!form.category_id) nextErrors.category_id = "Select a primary category.";
+      if (form.phone.replace(/\D/g, "").length < 10) nextErrors.phone = "Enter a valid 10-digit phone number.";
+      setErrors(nextErrors);
+      if (Object.keys(nextErrors).length > 0) return;
+    }
+    setStep((s) => Math.min(5, s + 1));
+  };
   const back = () => setStep((s) => Math.max(1, s - 1));
 
-  // Photo file selection handler
-  const handlePhotoFiles = (files: FileList | null) => {
+  // Photo file selection + client-side compression
+  const handlePhotoFiles = async (files: FileList | null) => {
     if (!files) return;
     const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
-    const MAX = 5 * 1024 * 1024;
+    const MAX = 10 * 1024 * 1024;
+    const maxPhotos = form.subscription_plan === "premium" ? 25 : 3;
     const newFiles: File[] = [];
     const newPreviews: string[] = [];
-    Array.from(files).forEach((f) => {
-      if (!ALLOWED.includes(f.type)) { toast.error(`"${f.name}" is not a supported type (JPEG/PNG/WebP)`); return; }
-      if (f.size > MAX) { toast.error(`"${f.name}" exceeds 5 MB`); return; }
-      if (photoFiles.length + newFiles.length >= 3) { toast.warning("Free plan allows up to 3 photos"); return; }
-      newFiles.push(f);
-      newPreviews.push(URL.createObjectURL(f));
-    });
+    for (const rawFile of Array.from(files)) {
+      if (!ALLOWED.includes(rawFile.type)) {
+        toast.error(`"${rawFile.name}" is not supported (use JPEG, PNG, or WebP)`);
+        continue;
+      }
+      if (rawFile.size > MAX) {
+        toast.error(`"${rawFile.name}" exceeds 10 MB`);
+        continue;
+      }
+      if (photoFiles.length + newFiles.length >= maxPhotos) {
+        toast.warning(`Selected plan allows up to ${maxPhotos} photos`);
+        break;
+      }
+      const compressed = await compressImageFile(rawFile, { maxWidth: 1200, quality: 0.82 });
+      newFiles.push(compressed);
+      newPreviews.push(URL.createObjectURL(compressed));
+    }
     setPhotoFiles((p) => [...p, ...newFiles]);
     setPhotoPreviews((p) => [...p, ...newPreviews]);
   };
@@ -99,23 +146,23 @@ function RegisterVendorPage() {
       name: m.name, count: m.count ? parseInt(m.count) : undefined, brand: m.brand || undefined,
     }));
 
+    // Matches live DB schema (no vendors.city column until migration 20260727120000 is applied)
     const { data, error } = await compatibleSupabase.from("vendors").insert({
       user_id: user.id,
-      business_name: form.business_name,
+      business_name: form.business_name.trim(),
       slug,
       category_id: form.category_id || null,
-      city: form.city || "Belagavi",
       zone: form.zone as never,
-      phone: form.phone,
-      whatsapp: form.whatsapp || form.phone,
-      email: form.email || null,
+      phone: form.phone.trim(),
+      whatsapp: form.whatsapp.trim() || form.phone.trim(),
+      email: form.email.trim() || null,
       established_year: form.established_year ? parseInt(form.established_year) : null,
-      employee_count: form.employee_count || null,
-      full_address: form.full_address || null,
-      description: form.description || null,
-      description_kn: form.description_kn || null,
+      employee_count: form.employee_count.trim() || null,
+      full_address: form.full_address.trim() || null,
+      description: form.description.trim() || null,
+      description_kn: form.description_kn.trim() || null,
       machine_list: machineList,
-      subscription_plan: form.subscription_plan,
+      subscription_plan: "free",
     }).select("id,slug").maybeSingle();
 
     if (error) { toast.error(error.message); setBusy(false); return; }
@@ -141,6 +188,7 @@ function RegisterVendorPage() {
     }
 
     setBusy(false);
+    clearDraft();
     toast.success("Your workshop is listed!");
     if (data?.slug) navigate({ to: "/vendor/$slug", params: { slug: data.slug } });
     else navigate({ to: "/browse" });
@@ -174,30 +222,65 @@ function RegisterVendorPage() {
           {step === 1 && (
             <div className="space-y-4">
               <h2 className="font-display text-xl font-bold">Step 1 · Basic Info</h2>
-              <div><Label>Business name *</Label><Input value={form.business_name} onChange={(e) => setForm({ ...form, business_name: e.target.value })} required /></div>
+              <div>
+                <Label htmlFor="rv-name">Business name *</Label>
+                <Input
+                  id="rv-name"
+                  value={form.business_name}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, business_name: e.target.value }));
+                    if (errors.business_name) setErrors((prev) => ({ ...prev, business_name: "" }));
+                  }}
+                  aria-invalid={Boolean(errors.business_name)}
+                  required
+                  className="mt-1"
+                />
+                {errors.business_name && (
+                  <p className="mt-1 flex items-center gap-1 text-[13px] text-danger">
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />{errors.business_name}
+                  </p>
+                )}
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <Label>Category *</Label>
-                  <Select value={form.category_id} onValueChange={(v) => setForm({ ...form, category_id: v })}>
-                    <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
+                  <Select value={form.category_id} onValueChange={(v) => { setForm((prev) => ({ ...prev, category_id: v })); if (errors.category_id) setErrors((prev) => ({ ...prev, category_id: "" })); }}>
+                    <SelectTrigger className="mt-1"><SelectValue placeholder="Select…" /></SelectTrigger>
                     <SelectContent>{categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
                   </Select>
+                  {errors.category_id && (
+                    <p className="mt-1 flex items-center gap-1 text-[13px] text-danger">
+                      <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />{errors.category_id}
+                    </p>
+                  )}
                 </div>
                 <div>
-                  <Label>City *</Label>
-                  <Select value={form.city} onValueChange={(v) => setForm({ ...form, city: v, zone: "Other" })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{CITIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                  <Label>Zone (Belagavi) *</Label>
+                  <Select value={form.zone} onValueChange={(v) => setForm((prev) => ({ ...prev, zone: v }))}>
+                    <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                    <SelectContent>{ZONES.map((z) => <SelectItem key={z} value={z}>{z}</SelectItem>)}</SelectContent>
                   </Select>
                 </div>
                 <div>
-                  <Label>Zone *</Label>
-                  <Select value={form.zone} onValueChange={(v) => setForm({ ...form, zone: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>{(CITY_ZONES[form.city] ?? []).map((z) => <SelectItem key={z} value={z}>{z}</SelectItem>)}</SelectContent>
-                  </Select>
+                  <Label htmlFor="rv-phone">Phone *</Label>
+                  <Input
+                    id="rv-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, phone: e.target.value }));
+                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
+                    }}
+                    aria-invalid={Boolean(errors.phone)}
+                    required
+                    className="mt-1"
+                  />
+                  {errors.phone && (
+                    <p className="mt-1 flex items-center gap-1 text-[13px] text-danger">
+                      <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />{errors.phone}
+                    </p>
+                  )}
                 </div>
-                <div><Label>Phone *</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required /></div>
                 <div><Label>WhatsApp</Label><Input value={form.whatsapp} onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} placeholder="Defaults to phone" /></div>
                 <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
                 <div><Label>Established year</Label><Input type="number" value={form.established_year} onChange={(e) => setForm({ ...form, established_year: e.target.value })} /></div>
@@ -255,11 +338,9 @@ function RegisterVendorPage() {
                   </button>
                 ))}
               </div>
-              {form.subscription_plan !== "free" && (
-                <p className="rounded-md border border-warning/40 bg-warning/10 p-3 text-xs text-foreground">
-                  Payment gateway integration (Razorpay) will activate once keys are configured. Your listing will be created as Free until then.
-                </p>
-              )}
+              <p className="rounded-[4px] border border-premium/25 bg-premium-bg p-3 text-[13px] text-premium">
+                * Verified status is awarded separately after checking business details. Your listing will start as Free until online plan payment is activated.
+              </p>
             </div>
           )}
 
@@ -332,13 +413,15 @@ function RegisterVendorPage() {
           <div className="mt-6 flex justify-between">
             <Button variant="outline" onClick={back} disabled={step === 1}>Back</Button>
             {step < 5 ? (
-              <Button onClick={next} disabled={step === 1 && (!form.business_name || !form.phone || !form.category_id)}>Next</Button>
+              <Button onClick={next} size="touch">Next</Button>
             ) : (
               <div className="flex items-center gap-3">
-                {step === 5 && photoFiles.length === 0 && (
-                  <span className="text-xs text-muted-foreground">No photos? That&apos;s fine — skip and add later.</span>
+                {hasDraft && (
+                  <button type="button" onClick={clearDraft} className="text-[13px] font-medium text-link hover:underline cursor-pointer">
+                    Clear draft
+                  </button>
                 )}
-                <Button onClick={onSubmit} disabled={busy}>{busy ? "Submitting…" : "Submit listing"}</Button>
+                <Button onClick={onSubmit} size="touch" loading={busy}>{busy ? "Submitting…" : "Submit listing"}</Button>
               </div>
             )}
           </div>

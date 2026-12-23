@@ -426,6 +426,7 @@ function SavedTab({ userId }: { userId: string }) {
 
 function MachineOrdersTab({ userId }: { userId: string }) {
   const { data: orders = [], isLoading } = useQuery({
+    enabled: false, // Enable after applying supabase/migrations/20260716120000_machine_orders.sql
     queryKey: ["my-machine-orders-buyer", userId],
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
