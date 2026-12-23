@@ -40,6 +40,7 @@ import {
   Camera,
   ChevronDown,
   ChevronUp,
+  Flag,
 } from "lucide-react";
 
 const SITE_URL = "https://www.industryresource.in";
@@ -928,7 +929,22 @@ function VendorPage() {
                               <p className="text-[13px] text-muted-text">Job: {String(r.job_type)}</p>
                             )}
                           </div>
-                          <StarRating value={Number(r.rating) || 0} showEmpty />
+                          <div className="flex items-center gap-2">
+                            <StarRating value={Number(r.rating) || 0} showEmpty />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                toast.info(
+                                  "Review reporting activates once Phase 7 moderation migration is applied. Email admin@industryresource.in for urgent flags.",
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-[4px] px-2 py-1 text-[13px] text-muted-text hover:bg-muted hover:text-danger cursor-pointer"
+                              aria-label="Report review"
+                            >
+                              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                              Report
+                            </button>
+                          </div>
                         </div>
                         {Boolean(r.title) && <h3 className="font-semibold text-ink">{String(r.title)}</h3>}
                         {Boolean(r.body) && <p className="text-sm text-muted-text">{String(r.body)}</p>}
@@ -1457,7 +1473,9 @@ function AddReviewForm({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-border bg-page p-4">
         <div>
           <p className="font-semibold text-ink">Worked with this workshop?</p>
-          <p className="text-[13px] text-muted-text">Share honest feedback on quality, finish, and delivery time.</p>
+          <p className="text-[13px] text-muted-text">
+            Reviews are marked verified only after confirming a real enquiry, requirement, or order.
+          </p>
         </div>
         {isSignedIn ? (
           <Button type="button" size="touch" variant="outline" onClick={() => setOpen(true)}>

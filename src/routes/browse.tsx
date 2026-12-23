@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLanguage } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { CITY_ZONES, CITIES } from "@/lib/marketplace";
+import { MACHINE_CAPABILITY_OPTIONS, vendorMatchesCapability } from "@/lib/matching";
 import { Search, Factory } from "lucide-react";
 
 const PAGE_SIZE = 12;
@@ -26,6 +27,7 @@ const PLANS = ["free", "standard", "premium", "gold"] as const;
 const searchSchema = z.object({
   q: z.string().optional(),
   category: z.string().optional(),
+  machine: z.string().optional(),
   city: z.string().optional(),
   zone: z.string().optional(),
   plan: z.string().optional(),
@@ -135,6 +137,20 @@ function BrowsePage() {
           .order("business_name", { ascending: true });
       }
 
+      if (sp.machine) {
+        // Live DB does not have search_vendors_by_capability RPC yet (see scripts/phase7_marketplace_features.sql),
+        // so filter matching machine_list rows accurately after server-side category/zone/plan filtering.
+        const { data, error } = await qb.limit(200);
+        if (error) throw error;
+        const matched = ((data ?? []) as unknown as VendorCardData[]).filter((v) =>
+          vendorMatchesCapability(v.machine_list, sp.machine!),
+        );
+        return {
+          rows: matched.slice(from, to + 1),
+          total: matched.length,
+        };
+      }
+
       const { data, error, count } = await qb.range(from, to);
       if (error) throw error;
       return {
@@ -180,6 +196,10 @@ function BrowsePage() {
       onRemove: () => setFilter({ category: undefined }),
     });
   }
+  if (sp.machine) {
+    const label = MACHINE_CAPABILITY_OPTIONS.find((m) => m.value === sp.machine)?.label ?? sp.machine;
+    chips.push({ key: "machine", label: `Machine: ${label}`, onRemove: () => setFilter({ machine: undefined }) });
+  }
   if (sp.city) chips.push({ key: "city", label: sp.city, onRemove: () => setFilter({ city: undefined, zone: undefined }) });
   if (sp.zone) chips.push({ key: "zone", label: sp.zone, onRemove: () => setFilter({ zone: undefined }) });
   if (sp.plan) chips.push({ key: "plan", label: `Plan: ${sp.plan}`, onRemove: () => setFilter({ plan: undefined }) });
@@ -196,6 +216,21 @@ function BrowsePage() {
             {categories.map((c) => (
               <SelectItem key={c.id} value={c.slug}>
                 {lang === "kn" && c.name_kn ? c.name_kn : c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
+        <Label className="mb-1.5 block text-[13px] font-semibold text-ink">Machine capability</Label>
+        <Select value={sp.machine ?? "all"} onValueChange={(v) => setFilter({ machine: v === "all" ? undefined : v })}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All machines</SelectItem>
+            {MACHINE_CAPABILITY_OPTIONS.map((m) => (
+              <SelectItem key={m.value} value={m.value}>
+                {m.label}
               </SelectItem>
             ))}
           </SelectContent>
