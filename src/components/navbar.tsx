@@ -33,6 +33,7 @@ import { useLanguage, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { CITIES, CITY_ZONES } from "@/lib/marketplace";
+import { SmartSearchInput, saveRecentSearch } from "@/components/smart-search-bar";
 import { cn } from "@/lib/utils";
 
 const LANG_OPTIONS: { code: Lang; short: string; label: string }[] = [
@@ -70,10 +71,12 @@ export function Navbar() {
   const zones = CITY_ZONES[city] ?? [];
   const currentLang = LANG_OPTIONS.find((l) => l.code === lang) ?? LANG_OPTIONS[0];
 
-  const handleSearch = (e?: React.FormEvent) => {
+  const handleSearch = (e?: React.FormEvent, explicitKeyword?: string) => {
     e?.preventDefault();
+    const term = (explicitKeyword ?? keyword).trim();
+    if (term) saveRecentSearch(term);
     const search: Record<string, string> = {};
-    if (keyword.trim()) search.q = keyword.trim();
+    if (term) search.q = term;
     if (categorySlug && categorySlug !== "all") search.category = categorySlug;
     if (zone && zone !== "all") search.zone = zone;
     navigate({ to: "/browse", search: search as never });
@@ -254,7 +257,7 @@ export function Navbar() {
 
             <form
               onSubmit={handleSearch}
-              className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-[4px] border border-primary-hover bg-surface text-ink"
+              className="relative flex min-w-0 flex-1 items-stretch rounded-[4px] border border-primary-hover bg-surface text-ink"
               role="search"
               aria-label="Search workshops"
             >
@@ -265,7 +268,7 @@ export function Navbar() {
                 id="hdr-cat"
                 value={categorySlug}
                 onChange={(e) => setCategorySlug(e.target.value)}
-                className="hidden w-36 shrink-0 border-r border-border bg-page px-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:block xl:w-44 xl:px-3"
+                className="hidden w-36 shrink-0 rounded-l-[4px] border-r border-border bg-page px-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:block xl:w-44 xl:px-3"
               >
                 <option value="all">{t("allCategories")}</option>
                 {categories.map((c) => (
@@ -275,16 +278,18 @@ export function Navbar() {
                 ))}
               </select>
 
-              <label htmlFor="hdr-q" className="sr-only">
-                Search keyword
-              </label>
-              <input
+              <SmartSearchInput
                 id="hdr-q"
-                type="search"
                 value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
+                onChange={setKeyword}
+                onSubmitKeyword={(term) => handleSearch(undefined, term)}
+                categories={categories}
+                zones={zones}
                 placeholder={t("searchPlaceholder")}
-                className="min-w-0 flex-1 bg-surface px-3.5 text-sm text-ink placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
+                ariaLabel="Search workshops, machines or zones"
+                inputClassName="h-10 rounded-l-[4px] lg:rounded-none text-sm focus:ring-2 focus:ring-inset focus:ring-primary"
+                showShortcutHint
+                enableGlobalSlash
               />
 
               <label htmlFor="hdr-zone" className="sr-only">
@@ -294,7 +299,7 @@ export function Navbar() {
                 id="hdr-zone"
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
-                className="hidden w-36 shrink-0 border-l border-border bg-page px-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary xl:block xl:w-40 xl:px-3"
+                className="hidden w-36 shrink-0 border-l border-border bg-page px-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary xl:block xl:w-40 xl:px-3"
               >
                 <option value="all">{t("allZones")}</option>
                 {zones
@@ -308,7 +313,7 @@ export function Navbar() {
 
               <button
                 type="submit"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-primary-hover px-3.5 text-sm font-semibold text-primary-foreground hover:bg-footer cursor-pointer lg:px-4"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-r-[3px] border-l border-primary-hover bg-primary-hover px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-footer active:translate-y-px cursor-pointer lg:px-4"
                 aria-label="Search"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
@@ -407,18 +412,21 @@ export function Navbar() {
           </div>
 
           <form onSubmit={handleSearch} className="px-4 pb-3" role="search" aria-label="Search workshops">
-            <div className="flex overflow-hidden rounded-[4px] bg-surface text-ink">
-              <input
-                type="search"
+            <div className="flex rounded-[4px] border border-primary-hover bg-surface text-ink">
+              <SmartSearchInput
                 value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
+                onChange={setKeyword}
+                onSubmitKeyword={(term) => handleSearch(undefined, term)}
+                onPickSuggestion={() => setMobileMenuOpen(false)}
+                categories={categories}
+                zones={zones}
                 placeholder={t("searchPlaceholder")}
-                className="min-h-[44px] min-w-0 flex-1 bg-surface px-3 text-base text-ink placeholder:text-muted-text focus:outline-none"
-                aria-label="Search workshops, machines or zones"
+                ariaLabel="Search workshops, machines or zones"
+                inputClassName="min-h-[44px] rounded-l-[4px] text-base"
               />
               <button
                 type="submit"
-                className="grid min-h-[44px] w-12 shrink-0 place-items-center bg-primary-hover text-primary-foreground"
+                className="grid min-h-[44px] w-12 shrink-0 place-items-center rounded-r-[3px] border-l border-primary-hover bg-primary-hover text-primary-foreground transition-colors hover:bg-footer active:translate-y-px cursor-pointer"
                 aria-label="Search"
               >
                 <Search className="h-5 w-5" aria-hidden="true" />

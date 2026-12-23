@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { CITY_ZONES } from "@/lib/marketplace";
+import { SmartSearchInput, saveRecentSearch } from "@/components/smart-search-bar";
+import { cn } from "@/lib/utils";
 import {
   Search,
   ArrowRight,
@@ -27,7 +29,20 @@ import {
   Languages,
   Wrench,
   FilePlus2,
+  Factory,
+  Cog,
+  Layers,
+  ClipboardList,
 } from "lucide-react";
+
+type SearchScope = "workshops" | "machines" | "materials" | "requirements";
+
+const SEARCH_SCOPES: { id: SearchScope; label: string; placeholder: string; icon: typeof Factory }[] = [
+  { id: "workshops", label: "Workshops", placeholder: "Search CNC, lathe, welding, workshop name...", icon: Factory },
+  { id: "machines", label: "Machines", placeholder: "Search CNC lathe, VMC, press, brand...", icon: Cog },
+  { id: "materials", label: "Materials", placeholder: "Search steel, bearings, EN8, spares...", icon: Layers },
+  { id: "requirements", label: "Requirements", placeholder: "Search open job requests...", icon: ClipboardList },
+];
 
 const POPULAR_SEARCHES = [
   { label: "CNC machining", category: "cnc-machining" },
@@ -61,6 +76,7 @@ function HomePage() {
   const { lang } = useLanguage();
   const navigate = useNavigate();
 
+  const [scope, setScope] = useState<SearchScope>("workshops");
   const [keyword, setKeyword] = useState("");
   const [categorySlug, setCategorySlug] = useState("all");
   const [zone, setZone] = useState("all");
@@ -194,14 +210,26 @@ function HomePage() {
   const visibleWorkshops = hasRatings ? ratedWorkshops : workshops;
   const hasProducts = machines.length > 0 || materials.length > 0;
 
-  const onSearch = (e?: React.FormEvent) => {
+  const onSearch = (e?: React.FormEvent, explicitKeyword?: string) => {
     e?.preventDefault();
+    const term = (explicitKeyword ?? keyword).trim();
+    if (term) saveRecentSearch(term);
     const params: Record<string, string> = {};
-    if (keyword.trim()) params.q = keyword.trim();
-    if (categorySlug !== "all") params.category = categorySlug;
+    if (term) params.q = term;
     if (zone !== "all") params.zone = zone;
-    navigate({ to: "/browse", search: params as never });
+    if (scope === "workshops") {
+      if (categorySlug !== "all") params.category = categorySlug;
+      navigate({ to: "/browse", search: params as never });
+    } else if (scope === "machines") {
+      navigate({ to: "/machines", search: params as never });
+    } else if (scope === "materials") {
+      navigate({ to: "/materials", search: params as never });
+    } else {
+      navigate({ to: "/requirements", search: params as never });
+    }
   };
+
+  const activeScope = SEARCH_SCOPES.find((s) => s.id === scope) ?? SEARCH_SCOPES[0];
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
@@ -245,38 +273,69 @@ function HomePage() {
                   </p>
                 )}
 
+                {/* Search scope tabs */}
+                <div className="mt-4 grid grid-cols-2 gap-1 rounded-t-[6px] border border-b-0 border-white/20 bg-primary-hover p-1 sm:inline-flex sm:max-w-full sm:flex-wrap" role="tablist" aria-label="Search type">
+                  {SEARCH_SCOPES.map((s) => {
+                    const selected = scope === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setScope(s.id)}
+                        className={cn(
+                          "inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] px-3 text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap",
+                          selected
+                            ? "bg-surface text-primary"
+                            : "text-footer-foreground hover:bg-white/10 hover:text-white",
+                        )}
+                      >
+                        <s.icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                        <span>{s.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <form
                   onSubmit={onSearch}
-                  className="mt-4 grid grid-cols-1 gap-2 rounded-[4px] border border-primary-hover bg-surface p-2 text-ink sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_auto]"
+                  className={cn(
+                    "grid grid-cols-1 gap-2 rounded-b-[6px] rounded-tr-[6px] border border-primary-hover bg-surface p-2 text-ink sm:grid-cols-2",
+                    scope === "workshops"
+                      ? "lg:grid-cols-[1fr_1.5fr_1fr_auto]"
+                      : "lg:grid-cols-[1.8fr_1fr_auto]",
+                  )}
                   role="search"
-                  aria-label="Hero workshop search"
+                  aria-label="Hero marketplace search"
                 >
-                  <select
-                    value={categorySlug}
-                    onChange={(e) => setCategorySlug(e.target.value)}
-                    aria-label="Category"
-                    className="min-h-[44px] rounded-[4px] border border-input-border bg-page px-3 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
-                  >
-                    <option value="all">All categories</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.slug}>
-                        {lang === "kn" && c.name_kn ? c.name_kn : c.name}
-                      </option>
-                    ))}
-                  </select>
+                  {scope === "workshops" && (
+                    <select
+                      value={categorySlug}
+                      onChange={(e) => setCategorySlug(e.target.value)}
+                      aria-label="Category"
+                      className="min-h-[46px] rounded-[4px] border border-input-border bg-page px-3 text-base font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary md:text-sm"
+                    >
+                      <option value="all">All categories</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.slug}>
+                          {lang === "kn" && c.name_kn ? c.name_kn : c.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
-                  <div className="relative">
-                    <Search
-                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="search"
+                  <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                    <SmartSearchInput
                       value={keyword}
-                      onChange={(e) => setKeyword(e.target.value)}
-                      placeholder="CNC, lathe, welding, hydraulic..."
-                      aria-label="Keyword"
-                      className="min-h-[44px] w-full rounded-[4px] border border-input-border bg-surface pl-9 pr-3 text-base md:text-sm text-ink placeholder:text-muted-text focus:outline-none focus:ring-2 focus:ring-primary"
+                      onChange={setKeyword}
+                      onSubmitKeyword={(term) => onSearch(undefined, term)}
+                      categories={categories}
+                      zones={BELAGAVI_HUBS}
+                      scope={scope}
+                      placeholder={activeScope.placeholder}
+                      ariaLabel={activeScope.placeholder}
+                      inputClassName="min-h-[46px] rounded-[4px] border border-input-border text-base md:text-sm focus:border-primary focus:ring-2 focus:ring-primary"
                     />
                   </div>
 
@@ -284,7 +343,7 @@ function HomePage() {
                     value={zone}
                     onChange={(e) => setZone(e.target.value)}
                     aria-label="Zone"
-                    className="min-h-[44px] rounded-[4px] border border-input-border bg-page px-3 text-base md:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="min-h-[46px] rounded-[4px] border border-input-border bg-page px-3 text-base font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary md:text-sm"
                   >
                     <option value="all">All zones</option>
                     {BELAGAVI_HUBS.map((z) => (
@@ -294,7 +353,8 @@ function HomePage() {
                     ))}
                   </select>
 
-                  <Button type="submit" size="lg" className="min-h-[44px] px-6">
+                  <Button type="submit" size="lg" className="min-h-[46px] px-6">
+                    <Search className="h-4 w-4" aria-hidden="true" />
                     Search
                   </Button>
                 </form>
