@@ -206,7 +206,7 @@ function RequirementsPage() {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 space-y-4">
+        <main id="main-content" className="min-w-0 flex-1 space-y-4">
           <div className="flex flex-wrap items-center gap-2 rounded-[6px] border border-border bg-surface p-3">
             <form
               onSubmit={(e) => {

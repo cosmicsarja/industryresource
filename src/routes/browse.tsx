@@ -309,7 +309,7 @@ function BrowsePage() {
         </aside>
 
         {/* Results */}
-        <main className="min-w-0 flex-1 space-y-4">
+        <main id="main-content" className="min-w-0 flex-1 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-border bg-surface px-4 py-3">
             <p className="text-sm font-medium text-ink tabular-nums">
               {isLoading ? "Loading workshops..." : `${total} workshop${total === 1 ? "" : "s"} found`}

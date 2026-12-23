@@ -207,7 +207,23 @@ function HomePage() {
     <div className="flex min-h-screen flex-col bg-page">
       <Navbar />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "IndustryResource",
+              url: "https://www.industryresource.in/",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: "https://www.industryresource.in/browse?q={search_term_string}",
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
         {/* ─── 1. COMPACT SOLID SEARCH HERO ───────────────────────────────── */}
         <section className="border-b border-primary-hover bg-primary text-primary-foreground">
           <div className="ir-container py-6 md:py-8">

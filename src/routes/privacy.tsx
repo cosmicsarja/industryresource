@@ -10,6 +10,7 @@ export const Route = createFileRoute("/privacy")({
       { name: "description", content: "Privacy policy draft for IndustryResource.in." },
       { property: "og:url", content: "https://www.industryresource.in/privacy" },
     ],
+    links: [{ rel: "canonical", href: "https://www.industryresource.in/privacy" }],
   }),
   component: PrivacyPage,
 });

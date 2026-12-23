@@ -10,6 +10,7 @@ export const Route = createFileRoute("/terms")({
       { name: "description", content: "Terms of use draft for IndustryResource.in." },
       { property: "og:url", content: "https://www.industryresource.in/terms" },
     ],
+    links: [{ rel: "canonical", href: "https://www.industryresource.in/terms" }],
   }),
   component: TermsPage,
 });

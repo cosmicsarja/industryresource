@@ -470,7 +470,7 @@ function VendorPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <main className="ir-container flex-1 py-5 pb-36 md:py-7 md:pb-12">
+      <main id="main-content" className="ir-container flex-1 py-5 pb-36 md:py-7 md:pb-12">
         {/* ─── BREADCRUMBS ────────────────────────────────────────────────── */}
         <Breadcrumbs
           items={[

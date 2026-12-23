@@ -17,7 +17,17 @@ import { ZONES } from "@/lib/marketplace";
 import { compressImageFile, useFormDraft } from "@/lib/form-utils";
 
 export const Route = createFileRoute("/register-vendor")({
-  head: () => ({ meta: [{ title: "List Your Business | IndustryResource" }] }),
+  head: () => ({
+    meta: [
+      { title: "List Your Business | IndustryResource" },
+      {
+        name: "description",
+        content: "List your industrial workshop in Belagavi on IndustryResource. Free to start with direct WhatsApp enquiries.",
+      },
+      { property: "og:url", content: "https://www.industryresource.in/register-vendor" },
+    ],
+    links: [{ rel: "canonical", href: "https://www.industryresource.in/register-vendor" }],
+  }),
   component: RegisterVendorPage,
 });
 

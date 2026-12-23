@@ -12,7 +12,14 @@ import { useLanguage } from "@/lib/i18n";
 import { CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Login or Sign Up | IndustryResource" }] }),
+  head: () => ({
+    meta: [
+      { title: "Login or Sign Up | IndustryResource" },
+      { property: "og:url", content: "https://www.industryresource.in/auth" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+    links: [{ rel: "canonical", href: "https://www.industryresource.in/auth" }],
+  }),
   component: AuthPage,
 });
 

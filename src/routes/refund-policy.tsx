@@ -10,6 +10,7 @@ export const Route = createFileRoute("/refund-policy")({
       { name: "description", content: "Refund and cancellation policy draft for IndustryResource.in." },
       { property: "og:url", content: "https://www.industryresource.in/refund-policy" },
     ],
+    links: [{ rel: "canonical", href: "https://www.industryresource.in/refund-policy" }],
   }),
   component: RefundPolicyPage,
 });

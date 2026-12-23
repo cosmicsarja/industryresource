@@ -93,6 +93,12 @@ export function Navbar() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-[4px] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-40 w-full border-b border-primary-hover bg-primary text-primary-foreground">
         {/* ─── DESKTOP UTILITY ROW ────────────────────────────────────────── */}
         <div className="hidden border-b border-white/15 bg-primary-hover md:block">
