@@ -104,7 +104,6 @@ npm run format      # Prettier format
 | `/machines/$slug` | Machine detail page with specification plate, seller card, enquiry, related items, and `Product` JSON-LD |
 | `/materials` | Industrial materials & spares marketplace with stock filter |
 | `/materials/$slug` | Material detail page with Razorpay checkout support & enquiry flow |
-| `/listings` | Industrial classifieds board *(gated behind `ENABLE_CLASSIFIEDS_TABLE` until migration is applied)* |
 | `/requirements` | Open buyer job/material requests (table on desktop, stacked rows on mobile) |
 | `/register-vendor` | Multi-step vendor onboarding with client-side WebP compression & local draft persistence |
 | `/auth` · `/auth/reset-password` | Authentication & password recovery (`noindex,nofollow`) |
@@ -120,7 +119,7 @@ npm run format      # Prettier format
 | `/dashboard` | Vendor dashboard: profile completeness, plan/verification status, listings, enquiries, orders, photos, and matched leads with match reasons |
 | `/customer-dashboard` | Buyer dashboard: saved items, material orders, machine orders, and sent enquiries |
 | `/post-requirement` | Multi-step requirement submission form with local draft persistence |
-| `/machines/new` · `/materials/new` · `/listings/new` | Listing creation forms with client-side image compression |
+| `/machines/new` · `/materials/new` | Listing creation forms with client-side image compression |
 | `/orders/$id` · `/orders/machine/$id` | Order detail and status tracking |
 | `/admin` | Role-gated moderation dashboard (`hasRole("admin")`) to approve, verify, feature, or deactivate workshops |
 

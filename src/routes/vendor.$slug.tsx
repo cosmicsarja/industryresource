@@ -187,22 +187,6 @@ function VendorPage() {
     },
   });
 
-  const { data: classifiedListings = [] } = useQuery({
-    enabled: ENABLE_EXTENDED_VENDOR_TABLES && !!vendor?.id,
-    queryKey: ["vendor-listings", vendor?.id],
-    queryFn: async () => {
-      const { data } = await db
-        .from("classified_listings")
-        .select("id,listing_type,title,price_type,price,price_unit,is_urgent,created_at,photo_urls")
-        .eq("vendor_id", vendor!.id)
-        .eq("is_active", true)
-        .gt("expires_at", new Date().toISOString())
-        .order("created_at", { ascending: false })
-        .limit(6);
-      return (data ?? []) as Record<string, unknown>[];
-    },
-  });
-
   // Similar workshops (same category first, fallback same zone)
   const { data: similarVendors = [] } = useQuery({
     enabled: !!vendor?.id,
@@ -460,7 +444,7 @@ function VendorPage() {
     responseTime ? { label: "Response time", value: responseTime < 24 ? `${responseTime}h` : "1 day" } : null,
   ].filter(Boolean) as { label: string; value: string }[];
 
-  const hasExtendedTabs = catalogItems.length > 0 || classifiedListings.length > 0;
+  const hasExtendedTabs = catalogItems.length > 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
@@ -864,29 +848,6 @@ function VendorPage() {
                   </section>
                 )}
 
-                {classifiedListings.length > 0 && (
-                  <section className="rounded-[6px] border border-border bg-surface p-5 md:p-6">
-                    <h2 className="font-display text-[22px] font-bold text-primary">Active classifieds</h2>
-                    <div className="mt-4 divide-y divide-border rounded-[4px] border border-border">
-                      {classifiedListings.map((l) => (
-                        <Link
-                          key={String(l.id)}
-                          to="/listings/$id"
-                          params={{ id: String(l.id) }}
-                          className="flex items-center justify-between gap-4 p-3.5 hover:bg-page"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-semibold text-ink line-clamp-1">{String(l.title)}</p>
-                            <p className="text-[13px] text-muted-text capitalize">
-                              {String(l.listing_type ?? "").replace(/_/g, " ")}
-                            </p>
-                          </div>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-muted-text" aria-hidden="true" />
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-                )}
               </>
             )}
 

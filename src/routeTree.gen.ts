@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrowseRouteImport } from './routes/browse'
-import { Route as ListingsRouteImport } from './routes/listings'
 import { Route as MachinesRouteImport } from './routes/machines'
 import { Route as MaterialsRouteImport } from './routes/materials'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -26,11 +25,9 @@ import { Route as AuthenticatedCustomerDashboardRouteImport } from './routes/_au
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPostRequirementRouteImport } from './routes/_authenticated/post-requirement'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
-import { Route as ListingsIdRouteImport } from './routes/listings_.$id'
 import { Route as MachinesSlugRouteImport } from './routes/machines_.$slug'
 import { Route as MaterialsSlugRouteImport } from './routes/materials_.$slug'
 import { Route as VendorSlugRouteImport } from './routes/vendor.$slug'
-import { Route as AuthenticatedListingsNewRouteImport } from './routes/_authenticated/listings.new'
 import { Route as AuthenticatedMachinesNewRouteImport } from './routes/_authenticated/machines.new'
 import { Route as AuthenticatedMaterialsNewRouteImport } from './routes/_authenticated/materials.new'
 import { Route as AuthenticatedOrdersIdRouteImport } from './routes/_authenticated/orders.$id'
@@ -53,11 +50,6 @@ const AuthRoute = AuthRouteImport.update({
 const BrowseRoute = BrowseRouteImport.update({
   id: '/browse',
   path: '/browse',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ListingsRoute = ListingsRouteImport.update({
-  id: '/listings',
-  path: '/listings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MachinesRoute = MachinesRouteImport.update({
@@ -122,11 +114,6 @@ const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => AuthRoute,
 } as any)
-const ListingsIdRoute = ListingsIdRouteImport.update({
-  id: '/listings_/$id',
-  path: '/listings/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MachinesSlugRoute = MachinesSlugRouteImport.update({
   id: '/machines_/$slug',
   path: '/machines/$slug',
@@ -142,12 +129,6 @@ const VendorSlugRoute = VendorSlugRouteImport.update({
   path: '/vendor/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedListingsNewRoute =
-  AuthenticatedListingsNewRouteImport.update({
-    id: '/listings/new',
-    path: '/listings/new',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedMachinesNewRoute =
   AuthenticatedMachinesNewRouteImport.update({
     id: '/machines/new',
@@ -176,7 +157,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
   '/browse': typeof BrowseRoute
-  '/listings': typeof ListingsRoute
   '/machines': typeof MachinesRoute
   '/materials': typeof MaterialsRoute
   '/privacy': typeof PrivacyRoute
@@ -189,11 +169,9 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-requirement': typeof AuthenticatedPostRequirementRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/listings/$id': typeof ListingsIdRoute
   '/machines/$slug': typeof MachinesSlugRoute
   '/materials/$slug': typeof MaterialsSlugRoute
   '/vendor/$slug': typeof VendorSlugRoute
-  '/listings/new': typeof AuthenticatedListingsNewRoute
   '/machines/new': typeof AuthenticatedMachinesNewRoute
   '/materials/new': typeof AuthenticatedMaterialsNewRoute
   '/orders/$id': typeof AuthenticatedOrdersIdRoute
@@ -203,7 +181,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
   '/browse': typeof BrowseRoute
-  '/listings': typeof ListingsRoute
   '/machines': typeof MachinesRoute
   '/materials': typeof MaterialsRoute
   '/privacy': typeof PrivacyRoute
@@ -216,11 +193,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-requirement': typeof AuthenticatedPostRequirementRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/listings/$id': typeof ListingsIdRoute
   '/machines/$slug': typeof MachinesSlugRoute
   '/materials/$slug': typeof MaterialsSlugRoute
   '/vendor/$slug': typeof VendorSlugRoute
-  '/listings/new': typeof AuthenticatedListingsNewRoute
   '/machines/new': typeof AuthenticatedMachinesNewRoute
   '/materials/new': typeof AuthenticatedMaterialsNewRoute
   '/orders/$id': typeof AuthenticatedOrdersIdRoute
@@ -232,7 +207,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRouteWithChildren
   '/browse': typeof BrowseRoute
-  '/listings': typeof ListingsRoute
   '/machines': typeof MachinesRoute
   '/materials': typeof MaterialsRoute
   '/privacy': typeof PrivacyRoute
@@ -245,11 +219,9 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/post-requirement': typeof AuthenticatedPostRequirementRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
-  '/listings_/$id': typeof ListingsIdRoute
   '/machines_/$slug': typeof MachinesSlugRoute
   '/materials_/$slug': typeof MaterialsSlugRoute
   '/vendor/$slug': typeof VendorSlugRoute
-  '/_authenticated/listings/new': typeof AuthenticatedListingsNewRoute
   '/_authenticated/machines/new': typeof AuthenticatedMachinesNewRoute
   '/_authenticated/materials/new': typeof AuthenticatedMaterialsNewRoute
   '/_authenticated/orders/$id': typeof AuthenticatedOrdersIdRoute
@@ -261,7 +233,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/browse'
-    | '/listings'
     | '/machines'
     | '/materials'
     | '/privacy'
@@ -274,11 +245,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/post-requirement'
     | '/auth/reset-password'
-    | '/listings/$id'
     | '/machines/$slug'
     | '/materials/$slug'
     | '/vendor/$slug'
-    | '/listings/new'
     | '/machines/new'
     | '/materials/new'
     | '/orders/$id'
@@ -288,7 +257,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/browse'
-    | '/listings'
     | '/machines'
     | '/materials'
     | '/privacy'
@@ -301,11 +269,9 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/post-requirement'
     | '/auth/reset-password'
-    | '/listings/$id'
     | '/machines/$slug'
     | '/materials/$slug'
     | '/vendor/$slug'
-    | '/listings/new'
     | '/machines/new'
     | '/materials/new'
     | '/orders/$id'
@@ -316,7 +282,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/browse'
-    | '/listings'
     | '/machines'
     | '/materials'
     | '/privacy'
@@ -329,11 +294,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/post-requirement'
     | '/auth/reset-password'
-    | '/listings_/$id'
     | '/machines_/$slug'
     | '/materials_/$slug'
     | '/vendor/$slug'
-    | '/_authenticated/listings/new'
     | '/_authenticated/machines/new'
     | '/_authenticated/materials/new'
     | '/_authenticated/orders/$id'
@@ -345,7 +308,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   BrowseRoute: typeof BrowseRoute
-  ListingsRoute: typeof ListingsRoute
   MachinesRoute: typeof MachinesRoute
   MaterialsRoute: typeof MaterialsRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -353,7 +315,6 @@ export interface RootRouteChildren {
   RegisterVendorRoute: typeof RegisterVendorRoute
   RequirementsRoute: typeof RequirementsRoute
   TermsRoute: typeof TermsRoute
-  ListingsIdRoute: typeof ListingsIdRoute
   MachinesSlugRoute: typeof MachinesSlugRoute
   MaterialsSlugRoute: typeof MaterialsSlugRoute
   VendorSlugRoute: typeof VendorSlugRoute
@@ -387,13 +348,6 @@ declare module '@tanstack/react-router' {
       path: '/browse'
       fullPath: '/browse'
       preLoaderRoute: typeof BrowseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/listings': {
-      id: '/listings'
-      path: '/listings'
-      fullPath: '/listings'
-      preLoaderRoute: typeof ListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/machines': {
@@ -480,13 +434,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthResetPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/listings_/$id': {
-      id: '/listings_/$id'
-      path: '/listings/$id'
-      fullPath: '/listings/$id'
-      preLoaderRoute: typeof ListingsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/machines_/$slug': {
       id: '/machines_/$slug'
       path: '/machines/$slug'
@@ -507,13 +454,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/vendor/$slug'
       preLoaderRoute: typeof VendorSlugRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/listings/new': {
-      id: '/_authenticated/listings/new'
-      path: '/listings/new'
-      fullPath: '/listings/new'
-      preLoaderRoute: typeof AuthenticatedListingsNewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/machines/new': {
       id: '/_authenticated/machines/new'
@@ -551,7 +491,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomerDashboardRoute: typeof AuthenticatedCustomerDashboardRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPostRequirementRoute: typeof AuthenticatedPostRequirementRoute
-  AuthenticatedListingsNewRoute: typeof AuthenticatedListingsNewRoute
   AuthenticatedMachinesNewRoute: typeof AuthenticatedMachinesNewRoute
   AuthenticatedMaterialsNewRoute: typeof AuthenticatedMaterialsNewRoute
   AuthenticatedOrdersIdRoute: typeof AuthenticatedOrdersIdRoute
@@ -563,7 +502,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomerDashboardRoute: AuthenticatedCustomerDashboardRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPostRequirementRoute: AuthenticatedPostRequirementRoute,
-  AuthenticatedListingsNewRoute: AuthenticatedListingsNewRoute,
   AuthenticatedMachinesNewRoute: AuthenticatedMachinesNewRoute,
   AuthenticatedMaterialsNewRoute: AuthenticatedMaterialsNewRoute,
   AuthenticatedOrdersIdRoute: AuthenticatedOrdersIdRoute,
@@ -588,7 +526,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   BrowseRoute: BrowseRoute,
-  ListingsRoute: ListingsRoute,
   MachinesRoute: MachinesRoute,
   MaterialsRoute: MaterialsRoute,
   PrivacyRoute: PrivacyRoute,
@@ -596,7 +533,6 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterVendorRoute: RegisterVendorRoute,
   RequirementsRoute: RequirementsRoute,
   TermsRoute: TermsRoute,
-  ListingsIdRoute: ListingsIdRoute,
   MachinesSlugRoute: MachinesSlugRoute,
   MaterialsSlugRoute: MaterialsSlugRoute,
   VendorSlugRoute: VendorSlugRoute,
