@@ -24,6 +24,8 @@ import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { compressImageFile } from "@/lib/form-utils";
+import { VendorProfileEditor } from "@/components/dashboard/vendor-profile-editor";
+import { EditMachineDialog, EditMaterialDialog } from "@/components/dashboard/listing-edit-dialogs";
 import { toast } from "sonner";
 import { useRef } from "react";
 
@@ -193,7 +195,7 @@ function VendorDashboard() {
       const { data } = await supabase
         .from("vendors")
         .select(
-          "id,business_name,slug,description,category_id,zone,full_address,phone,whatsapp,machine_list,working_hours,subscription_plan,subscription_expires_at,is_verified",
+          "id,business_name,slug,description,description_kn,category_id,zone,full_address,phone,whatsapp,email,website,established_year,employee_count,certifications,machine_list,working_hours,subscription_plan,subscription_expires_at,is_verified",
         )
         .eq("user_id", user.id)
         .maybeSingle();
@@ -250,17 +252,23 @@ function VendorDashboard() {
             <h1 className="mt-0.5 font-display text-2xl font-bold">{vendor.business_name}</h1>
             <p className="text-sm text-muted-foreground capitalize">{vendor.subscription_plan} plan · {(vendor as any).city ?? vendor.zone ?? "Belagavi"}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link to="/vendor/$slug" params={{ slug: vendor.slug }}>
+                <Eye className="h-3.5 w-3.5" />
+                View profile
+              </Link>
+            </Button>
             <Button asChild variant="outline" size="sm">
               <Link to="/machines/new">
-                <Hammer className="mr-1.5 h-3.5 w-3.5" />
-                List Machine
+                <Hammer className="h-3.5 w-3.5" />
+                List machine
               </Link>
             </Button>
             <Button asChild size="sm">
               <Link to="/materials/new">
-                <Layers className="mr-1.5 h-3.5 w-3.5" />
-                List Material
+                <Layers className="h-3.5 w-3.5" />
+                List material
               </Link>
             </Button>
           </div>
@@ -276,6 +284,10 @@ function VendorDashboard() {
             <TabsTrigger value="listings" className="min-h-[40px] gap-1.5">
               <Package className="h-3.5 w-3.5" />
               My listings
+            </TabsTrigger>
+            <TabsTrigger value="profile" className="min-h-[40px] gap-1.5">
+              <Pencil className="h-3.5 w-3.5" />
+              Profile &amp; machines
             </TabsTrigger>
             <TabsTrigger value="enquiries" className="min-h-[40px] gap-1.5">
               <MessageSquare className="h-3.5 w-3.5" />
@@ -294,6 +306,10 @@ function VendorDashboard() {
               Matched leads
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="profile">
+            <VendorProfileEditor vendor={vendor} qc={qc} />
+          </TabsContent>
 
           <TabsContent value="matched-reqs">
             <MatchedRequirementsTab vendorId={vendor.id} qc={qc} />
@@ -330,6 +346,10 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
     kind: "machine" | "material";
     id: string;
     title: string;
+  } | null>(null);
+  const [editTarget, setEditTarget] = useState<{
+    kind: "machine" | "material";
+    id: string;
   } | null>(null);
 
   const { data: machines = [], isLoading: mLoading } = useQuery({
@@ -472,6 +492,16 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
                             size="icon"
                             variant="ghost"
                             className="h-9 w-9 sm:h-8 sm:w-8"
+                            title="Edit listing"
+                            aria-label={`Edit ${m.title}`}
+                            onClick={() => setEditTarget({ kind: "machine", id: m.id })}
+                          >
+                            <Pencil className="h-4 w-4 text-primary" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-9 w-9 sm:h-8 sm:w-8"
                             title="Manage photos"
                             aria-label={`Manage photos for ${m.title}`}
                             onClick={() => setPhotoTarget({ kind: "machine", id: m.id, title: m.title })}
@@ -552,6 +582,16 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
                             size="icon"
                             variant="ghost"
                             className="h-9 w-9 sm:h-8 sm:w-8"
+                            title="Edit listing"
+                            aria-label={`Edit ${m.title}`}
+                            onClick={() => setEditTarget({ kind: "material", id: m.id })}
+                          >
+                            <Pencil className="h-4 w-4 text-primary" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-9 w-9 sm:h-8 sm:w-8"
                             title="Manage photos"
                             aria-label={`Manage photos for ${m.title}`}
                             onClick={() => setPhotoTarget({ kind: "material", id: m.id, title: m.title })}
@@ -588,6 +628,22 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
           listingId={photoTarget.id}
           title={photoTarget.title}
           onClose={() => setPhotoTarget(null)}
+          qc={qc}
+        />
+      )}
+
+      {editTarget?.kind === "machine" && (
+        <EditMachineDialog
+          machineId={editTarget.id}
+          onClose={() => setEditTarget(null)}
+          qc={qc}
+        />
+      )}
+
+      {editTarget?.kind === "material" && (
+        <EditMaterialDialog
+          materialId={editTarget.id}
+          onClose={() => setEditTarget(null)}
           qc={qc}
         />
       )}
