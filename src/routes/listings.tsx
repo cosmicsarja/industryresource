@@ -118,45 +118,42 @@ function ListingsPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
 
-      {/* Hero banner */}
-      <div className="bg-gradient-to-br from-amber-600 via-orange-600 to-red-600 text-white">
-        <div className="container mx-auto px-4 py-10">
+      {/* Solid industrial banner */}
+      <div className="border-b border-primary-hover bg-primary text-primary-foreground">
+        <div className="ir-container py-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">
-                <Tag className="h-3 w-3" /> Industrial Classifieds
-              </div>
-              <h1 className="font-display text-3xl font-bold md:text-4xl">
-                Industrial Classifieds
+              <h1 className="font-display text-2xl font-bold text-primary-foreground md:text-3xl">
+                Industrial classifieds
               </h1>
-              <p className="mt-2 text-sm text-white/80">
+              <p className="mt-1 text-sm text-footer-foreground">
                 Job work offers, machines for sale, materials wanted — all in one place.
               </p>
             </div>
             {user && (
-              <Button asChild className="bg-white text-orange-700 hover:bg-white/90 font-semibold">
+              <Button asChild size="touch" variant="outline" className="border-white bg-surface text-primary hover:bg-page">
                 <Link to="/listings/new">
-                  <Plus className="mr-2 h-4 w-4" /> Post a Listing
+                  <Plus className="h-4 w-4" aria-hidden="true" /> Post a listing
                 </Link>
               </Button>
             )}
           </div>
 
-          {/* Type filter pills */}
-          <div className="mt-6 flex flex-wrap gap-2">
+          {/* Type filter tabs */}
+          <div className="mt-5 flex flex-wrap gap-2">
             <button
               onClick={() => setFilter({ type: undefined })}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${!sp.type ? "bg-white text-orange-700" : "bg-white/20 text-white hover:bg-white/30"}`}
+              className={`min-h-[40px] rounded-[4px] border px-3.5 py-1.5 text-sm font-semibold transition-colors ${!sp.type ? "border-white bg-surface text-primary" : "border-white/30 bg-primary-hover text-primary-foreground hover:bg-footer"}`}
             >
-              All Types
+              All types
             </button>
             {LISTING_TYPES.map((t) => (
               <button
                 key={t.value}
                 onClick={() => setFilter({ type: sp.type === t.value ? undefined : t.value })}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${sp.type === t.value ? "bg-white text-orange-700" : "bg-white/20 text-white hover:bg-white/30"}`}
+                className={`flex min-h-[40px] items-center gap-1.5 rounded-[4px] border px-3.5 py-1.5 text-sm font-semibold transition-colors ${sp.type === t.value ? "border-white bg-surface text-primary" : "border-white/30 bg-primary-hover text-primary-foreground hover:bg-footer"}`}
               >
-                <t.icon className="h-3.5 w-3.5" />
+                <t.icon className="h-4 w-4" aria-hidden="true" />
                 {t.label}
               </button>
             ))}
@@ -165,8 +162,8 @@ function ListingsPage() {
       </div>
 
       {/* Search & filters bar */}
-      <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
-        <div className="container mx-auto flex flex-wrap items-center gap-2 px-4 py-3">
+      <div className="border-b border-border bg-surface">
+        <div className="ir-container flex flex-wrap items-center gap-2 py-3">
           <div className="relative flex-1 min-w-52">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -271,7 +268,7 @@ function ListingCard({ listing }: { listing: any }) {
     <Link
       to="/listings/$id"
       params={{ id: listing.id }}
-      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
+      className="group flex flex-col overflow-hidden rounded-[6px] border border-border bg-surface transition-colors hover:border-primary"
     >
       {/* Photo or placeholder */}
       <div className="relative aspect-[16/9] overflow-hidden bg-muted">
@@ -283,7 +280,7 @@ function ListingCard({ listing }: { listing: any }) {
           </div>
         )}
         {/* Type badge */}
-        <span className={`absolute left-3 top-3 flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold backdrop-blur ${typeConfig.color}`}>
+        <span className={`absolute left-3 top-3 flex items-center gap-1 rounded-[4px] border px-2 py-0.5 text-[13px] font-semibold ${typeConfig.color}`}>
           <Icon className="h-3 w-3" />
           {typeConfig.label}
         </span>

@@ -59,7 +59,7 @@ function BrowsePage() {
   const { data: categories = [] } = useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
-      const { data } = await supabase.from("categories").select("id,name,name_kn,slug").eq("is_active", true).order("sort_order");
+      const { data } = await supabase.from("categories").select("id,name,name_kn,slug,icon").eq("is_active", true).order("sort_order");
       return data ?? [];
     },
   });
@@ -74,12 +74,12 @@ function BrowsePage() {
     queryFn: async () => {
       let qb = supabase
         .from("vendors")
-        .select("id,slug,business_name,description,zone,subscription_plan,is_verified,rating_avg,rating_count,phone,whatsapp,category:categories(name)")
+        .select("id,slug,business_name,description,zone,subscription_plan,is_verified,is_featured,rating_avg,rating_count,phone,whatsapp,machine_list,category:categories(name,slug)")
         .eq("is_active", true);
 
       if (sp.q) qb = qb.ilike("business_name", `%${sp.q}%`);
       if (categoryId) qb = qb.eq("category_id", categoryId);
-      if (sp.city) qb = qb.filter("city", "eq", sp.city);
+      if (sp.city && sp.city !== "Belagavi") qb = qb.filter("city", "eq", sp.city);
       if (sp.zone) qb = qb.eq("zone", sp.zone as never);
       if (sp.plan) qb = qb.eq("subscription_plan", sp.plan as never);
       if (sp.verified) qb = qb.eq("is_verified", true);
@@ -182,9 +182,9 @@ function BrowsePage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <div className="border-b border-border bg-card/40">
-        <div className="container mx-auto px-4 py-6">
-          <h1 className="font-display text-2xl font-bold md:text-3xl">Browse Industrial Vendors</h1>
+      <div className="border-b border-border bg-surface">
+        <div className="ir-container py-6">
+          <h1 className="font-display text-2xl font-bold text-primary md:text-3xl">Browse industrial workshops</h1>
           <div className="mt-3 flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

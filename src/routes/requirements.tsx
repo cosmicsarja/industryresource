@@ -20,12 +20,12 @@ export const Route = createFileRoute("/requirements")({
 
 function RequirementsPage() {
   const { t } = useLanguage();
-  const { data: reqs = [], isLoading } = useQuery({
-    queryKey: ["requirements-with-matches"],
+  const { data: reqs = [], isLoading, isError, refetch } = useQuery({
+    queryKey: ["requirements-open"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("requirements")
-        .select("*, category:categories(name), matches:requirement_matches(id)")
+        .select("*, category:categories(name)")
         .eq("status", "open")
         .order("is_urgent", { ascending: false })
         .order("created_at", { ascending: false })
@@ -38,25 +38,31 @@ function RequirementsPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <header className="border-b border-border bg-gradient-to-br from-primary to-primary/90 text-primary-foreground">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-10">
+      <header className="border-b border-primary-hover bg-primary text-primary-foreground">
+        <div className="ir-container flex flex-wrap items-center justify-between gap-4 py-8">
           <div>
-            <h1 className="font-display text-3xl font-bold md:text-4xl">Requirements Board</h1>
-            <p className="mt-1 text-primary-foreground/80">Post your job — get quotes from verified vendors.</p>
+            <h1 className="font-display text-2xl font-bold text-primary-foreground md:text-3xl">Requirements board</h1>
+            <p className="mt-1 text-sm text-footer-foreground">Post your job and get direct quotes from relevant workshops.</p>
           </div>
-          <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link to="/post-requirement"><Plus className="mr-2 h-4 w-4" />{t("postRequirement")}</Link>
+          <Button asChild size="touch" variant="action">
+            <Link to="/post-requirement"><Plus className="h-4 w-4" aria-hidden="true" />{t("postRequirement")}</Link>
           </Button>
         </div>
       </header>
 
-      <main className="container mx-auto flex-1 px-4 py-8">
+      <main className="ir-container flex-1 py-8">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-text">Loading…</p>
+        ) : isError ? (
+          <div className="rounded-[6px] border border-danger/30 bg-danger-bg p-8 text-center">
+            <p className="font-semibold text-ink">Couldn&apos;t load requirements</p>
+            <Button className="mt-3" size="touch" variant="outline" onClick={() => refetch()}>Try again</Button>
+          </div>
         ) : reqs.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-card p-12 text-center">
-            <p className="text-sm text-muted-foreground">No open requirements right now. Be the first to post one.</p>
-            <Button asChild className="mt-4" size="sm"><Link to="/post-requirement">{t("postRequirement")}</Link></Button>
+          <div className="rounded-[6px] border border-dashed border-input-border bg-surface p-10 text-center">
+            <p className="font-semibold text-ink">No open requirements right now</p>
+            <p className="mt-1 text-sm text-muted-text">Post a requirement to collect direct quotes from workshops.</p>
+            <Button asChild variant="action" className="mt-4" size="touch"><Link to="/post-requirement">{t("postRequirement")}</Link></Button>
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">

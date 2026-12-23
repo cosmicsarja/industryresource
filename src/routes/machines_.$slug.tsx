@@ -261,7 +261,7 @@ function BuyMachineModal({ open, onClose, machine, vendor, userId }: BuyMachineM
               <Button
                 type="submit"
                 disabled={step === "processing"}
-                className="flex-1 bg-gradient-to-r from-primary to-accent text-white"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {step === "processing" ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing…</>
@@ -428,7 +428,7 @@ function MachineDetail() {
                 {isBuyable ? (
                   <Button
                     onClick={() => setBuyOpen(true)}
-                    className="flex-1 bg-gradient-to-r from-primary to-accent text-white shadow-lg hover:shadow-primary/25 hover:opacity-90 transition-all"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
                     size="lg"
                   >
                     <ShoppingCart className="mr-2 h-5 w-5" />

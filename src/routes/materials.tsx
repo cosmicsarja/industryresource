@@ -42,15 +42,15 @@ function MaterialsPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <section className="bg-gradient-to-br from-primary to-primary/80 py-10 text-primary-foreground">
-        <div className="container mx-auto px-4">
+      <section className="border-b border-primary-hover bg-primary py-8 text-primary-foreground">
+        <div className="ir-container">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl font-bold md:text-4xl">Industrial Materials & Spares</h1>
-              <p className="mt-1 text-sm text-primary-foreground/80">Raw materials, spare parts, components. Order online or enquire directly.</p>
+              <h1 className="font-display text-2xl font-bold text-primary-foreground md:text-3xl">Industrial materials &amp; spares</h1>
+              <p className="mt-1 text-sm text-footer-foreground">Raw materials, spare parts and components. Order online or enquire directly.</p>
             </div>
-            <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-              <Link to="/materials/new"><Plus className="mr-1.5 h-4 w-4" /> Sell Materials</Link>
+            <Button asChild size="touch" variant="outline" className="border-white bg-surface text-primary hover:bg-page">
+              <Link to="/materials/new"><Plus className="h-4 w-4" aria-hidden="true" /> Sell materials</Link>
             </Button>
           </div>
         </div>

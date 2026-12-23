@@ -42,15 +42,15 @@ function MachinesPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <section className="bg-gradient-to-br from-primary to-primary/80 py-10 text-primary-foreground">
-        <div className="container mx-auto px-4">
+      <section className="border-b border-primary-hover bg-primary py-8 text-primary-foreground">
+        <div className="ir-container">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="font-display text-3xl font-bold md:text-4xl">Buy & Sell Industrial Machines</h1>
-              <p className="mt-1 text-sm text-primary-foreground/80">Verified sellers. Real machines. Direct contact, no middlemen.</p>
+              <h1 className="font-display text-2xl font-bold text-primary-foreground md:text-3xl">Industrial machines for sale</h1>
+              <p className="mt-1 text-sm text-footer-foreground">New and used machines listed directly by sellers. No middlemen.</p>
             </div>
-            <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
-              <Link to="/machines/new"><Plus className="mr-1.5 h-4 w-4" /> Sell Your Machine</Link>
+            <Button asChild size="touch" variant="outline" className="border-white bg-surface text-primary hover:bg-page">
+              <Link to="/machines/new"><Plus className="h-4 w-4" aria-hidden="true" /> Sell your machine</Link>
             </Button>
           </div>
         </div>
