@@ -33,6 +33,7 @@ import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { CITIES, CITY_ZONES, useMyVendor } from "@/lib/marketplace";
 import { SmartSearchInput, saveRecentSearch } from "@/components/smart-search-bar";
+import { NotificationBell } from "@/components/notification-bell";
 import { cn } from "@/lib/utils";
 
 const LANG_OPTIONS: { code: Lang; short: string; label: string }[] = [
@@ -192,6 +193,8 @@ export function Navbar() {
               )}
 
               <span className="text-white/30" aria-hidden="true">|</span>
+
+              {isAuthenticated && user?.id && <NotificationBell userId={user.id} />}
 
               {isAuthenticated ? (
                 <DropdownMenu>
@@ -409,6 +412,7 @@ export function Navbar() {
             </Link>
 
             <div className="flex items-center gap-1.5">
+              {isAuthenticated && user?.id && <NotificationBell userId={user.id} />}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button

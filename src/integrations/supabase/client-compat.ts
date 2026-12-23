@@ -181,6 +181,64 @@ type ReviewReport = {
   ];
 };
 
+type NotificationTable = {
+  Row: {
+    body: string;
+    channel: string;
+    created_at: string;
+    delivery_status: string;
+    event_type: string;
+    id: string;
+    is_read: boolean;
+    link_url: string | null;
+    provider_error: string | null;
+    provider_message_id: string | null;
+    recipient_phone: string | null;
+    sent_at: string | null;
+    title: string;
+    user_id: string;
+  };
+  Insert: {
+    body: string;
+    channel?: string;
+    created_at?: string;
+    delivery_status?: string;
+    event_type: string;
+    id?: string;
+    is_read?: boolean;
+    link_url?: string | null;
+    provider_error?: string | null;
+    provider_message_id?: string | null;
+    recipient_phone?: string | null;
+    sent_at?: string | null;
+    title: string;
+    user_id: string;
+  };
+  Update: {
+    is_read?: boolean;
+  };
+  Relationships: [];
+};
+
+type ExistingProfiles = Database["public"]["Tables"]["profiles"];
+type CompatibleProfiles = Omit<ExistingProfiles, "Row" | "Insert" | "Update"> & {
+  Row: ExistingProfiles["Row"] & {
+    notify_in_app: boolean;
+    notify_sms: boolean;
+    notify_whatsapp: boolean;
+  };
+  Insert: ExistingProfiles["Insert"] & {
+    notify_in_app?: boolean;
+    notify_sms?: boolean;
+    notify_whatsapp?: boolean;
+  };
+  Update: ExistingProfiles["Update"] & {
+    notify_in_app?: boolean;
+    notify_sms?: boolean;
+    notify_whatsapp?: boolean;
+  };
+};
+
 type ExistingReviews = Database["public"]["Tables"]["reviews"];
 type CompatibleReviews = Omit<ExistingReviews, "Row" | "Insert" | "Update"> & {
   Row: ExistingReviews["Row"] & {
@@ -212,8 +270,10 @@ type CompatibleVendors = Omit<ExistingVendors, "Row" | "Insert" | "Update"> & {
 
 type CompatibleDatabase = Omit<Database, "public"> & {
   public: Omit<Database["public"], "Tables" | "Functions"> & {
-    Tables: Omit<Database["public"]["Tables"], "vendors" | "reviews"> & {
+    Tables: Omit<Database["public"]["Tables"], "vendors" | "reviews" | "profiles"> & {
       classified_listings: ClassifiedListing;
+      notifications: NotificationTable;
+      profiles: CompatibleProfiles;
       requirement_matches: RequirementMatch;
       review_reports: ReviewReport;
       reviews: CompatibleReviews;
