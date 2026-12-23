@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Gear cutting technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Large spur gear -->
+  <g transform="translate(184 156)">
+    <g fill="#0E3A66">
+      <rect x="-13" y="-102" width="26" height="204" rx="2"/>
+      <rect x="-13" y="-102" width="26" height="204" rx="2" transform="rotate(30)"/>
+      <rect x="-13" y="-102" width="26" height="204" rx="2" transform="rotate(60)"/>
+      <rect x="-13" y="-102" width="26" height="204" rx="2" transform="rotate(90)"/>
+      <rect x="-13" y="-102" width="26" height="204" rx="2" transform="rotate(120)"/>
+      <rect x="-13" y="-102" width="26" height="204" rx="2" transform="rotate(150)"/>
+    </g>
+    <circle r="86" fill="#0E3A66"/>
+    <circle r="72" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 4"/>
+    <circle r="48" fill="#FFFFFF"/>
+    <circle r="22" fill="#EBF0F5" stroke="#0E3A66" stroke-width="3"/>
+    <rect x="-5" y="-30" width="10" height="10" fill="#0E3A66"/>
+  </g>
+  <!-- Meshing pinion gear -->
+  <g transform="translate(328 112)">
+    <g fill="#B4500A">
+      <rect x="-9" y="-66" width="18" height="132" rx="2"/>
+      <rect x="-9" y="-66" width="18" height="132" rx="2" transform="rotate(45)"/>
+      <rect x="-9" y="-66" width="18" height="132" rx="2" transform="rotate(90)"/>
+      <rect x="-9" y="-66" width="18" height="132" rx="2" transform="rotate(135)"/>
+    </g>
+    <circle r="54" fill="#B4500A"/>
+    <circle r="34" fill="#FFFFFF"/>
+    <circle r="15" fill="#EBF0F5" stroke="#943F05" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Welding and fabrication technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Welding table -->
+  <rect x="44" y="216" width="392" height="16" fill="#0B2440"/>
+  <rect x="76" y="232" width="16" height="68" fill="#52606D"/>
+  <rect x="388" y="232" width="16" height="68" fill="#52606D"/>
+  <!-- Steel I-beam frame -->
+  <rect x="92" y="182" width="296" height="34" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <rect x="92" y="191" width="296" height="16" fill="#D5DCE3"/>
+  <!-- Vertical welded plate -->
+  <rect x="206" y="72" width="32" height="110" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <!-- Gusset plate with bolt holes -->
+  <polygon points="238,116 306,182 238,182" fill="#0E3A66"/>
+  <circle cx="254" cy="166" r="5" fill="#EBF0F5"/>
+  <circle cx="276" cy="166" r="5" fill="#EBF0F5"/>
+  <circle cx="254" cy="144" r="5" fill="#EBF0F5"/>
+  <!-- Fillet weld bead -->
+  <path d="M196 182c4-8 10-8 10 0M238 182c4-8 10-8 10 0M248 182c4-8 10-8 10 0" fill="#B4500A" stroke="#943F05" stroke-width="1.5"/>
+  <!-- TIG torch silhouette -->
+  <g transform="translate(152 104) rotate(36)">
+    <rect x="-12" y="-66" width="24" height="66" rx="4" fill="#0E3A66"/>
+    <rect x="-8" y="0" width="16" height="22" fill="#FFFFFF" stroke="#0E3A66" stroke-width="2.5"/>
+    <polygon points="-5,22 5,22 0,40" fill="#B4500A"/>
+  </g>
+  <!-- Clean spark lines -->
+  <g stroke="#B4500A" stroke-width="2.5" stroke-linecap="round">
+    <line x1="184" y1="176" x2="170" y2="164"/>
+    <line x1="182" y1="182" x2="164" y2="180"/>
+    <line x1="190" y1="168" x2="182" y2="152"/>
+  </g>
+  <!-- Angle square indicator -->
+  <path d="M180 182v-22h26" fill="none" stroke="#52606D" stroke-width="1.5"/>
+</svg>

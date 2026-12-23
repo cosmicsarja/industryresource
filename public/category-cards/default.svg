@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Industrial workshop technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Factory sawtooth roof silhouette -->
+  <path d="M88 232V126l74-36v36l74-36v36l74-36v142z" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="310" y="64" width="38" height="168" fill="#0E3A66"/>
+  <rect x="310" y="64" width="38" height="16" fill="#B4500A"/>
+  <!-- Bay doors & windows -->
+  <rect x="116" y="168" width="54" height="64" fill="#0E3A66"/>
+  <rect x="200" y="168" width="84" height="34" fill="#D5DCE3" stroke="#0E3A66" stroke-width="2"/>
+  <rect x="116" y="138" width="24" height="18" fill="#D5DCE3"/>
+  <rect x="190" y="138" width="24" height="18" fill="#D5DCE3"/>
+  <rect x="264" y="138" width="24" height="18" fill="#D5DCE3"/>
+  <line x1="56" y1="232" x2="424" y2="232" stroke="#0B2440" stroke-width="4" stroke-linecap="round"/>
+</svg>

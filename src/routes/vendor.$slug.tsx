@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { CategoryIcon } from "@/components/category-icon";
+import { getCategoryArtwork } from "@/lib/category-artwork";
 import { VendorCard, type VendorCardData } from "@/components/vendor-card";
 import { FeaturedBadge, VerifiedBadge, ZoneBadge, StarRating } from "@/components/badges";
 import { WhatsAppButton } from "@/components/whatsapp-button";
@@ -351,6 +351,12 @@ function VendorPage() {
   const hasMachineCount = machines.some((m) => m.count !== undefined && m.count !== null && String(m.count).trim() !== "");
 
   const primaryPhoto = photos[activePhoto]?.photo_url ?? photos[0]?.photo_url ?? null;
+  const artwork = getCategoryArtwork({
+    categorySlug: vendor.category?.slug,
+    categoryName: vendor.category?.name,
+    machineList: machines,
+    description: vendor.description,
+  });
   const contactPhone = vendor.whatsapp || vendor.phone;
   const pageUrl = `${SITE_URL}/vendor/${vendor.slug}`;
   const waMessage = `Hi ${vendor.business_name}, I found your workshop profile on IndustryResource (${pageUrl}) and would like to enquire about your services.`;
@@ -481,18 +487,24 @@ function VendorPage() {
         <section className="mt-4 rounded-[6px] border border-border bg-surface p-5 md:p-6">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex items-start gap-4 min-w-0">
-              {/* Thumbnail / Category icon tile */}
-              <div className="hidden h-20 w-24 shrink-0 overflow-hidden rounded-[4px] border border-border bg-muted sm:flex sm:items-center sm:justify-center">
+              {/* Thumbnail / Trade illustration */}
+              <div className="hidden h-20 w-32 shrink-0 overflow-hidden rounded-[4px] border border-border bg-muted sm:block">
                 {primaryPhoto ? (
                   <img
                     src={primaryPhoto}
                     alt={vendor.business_name}
-                    width={96}
+                    width={128}
                     height={80}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <CategoryIcon slug={vendor.category?.slug ?? vendor.category?.name} className="h-9 w-9 text-muted-text" />
+                  <img
+                    src={artwork.src}
+                    alt={`${artwork.label} illustration`}
+                    width={128}
+                    height={80}
+                    className="h-full w-full object-cover"
+                  />
                 )}
               </div>
 
@@ -661,23 +673,32 @@ function VendorPage() {
                   )}
                 </>
               ) : (
-                <div className="flex flex-col items-center justify-between gap-4 bg-muted/60 px-6 py-8 sm:flex-row">
-                  <div className="flex items-center gap-4">
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[4px] border border-border bg-surface text-muted-text">
-                      <Camera className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
-                    </div>
+                <div className="grid sm:grid-cols-[240px_1fr] items-center bg-surface">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-muted sm:border-b-0 sm:border-r">
+                    <img
+                      src={artwork.src}
+                      alt={`${artwork.label} illustration`}
+                      width={480}
+                      height={300}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-col items-start justify-between gap-3 p-5 sm:flex-row sm:items-center">
                     <div>
-                      <p className="font-semibold text-ink">No workshop photos uploaded yet</p>
-                      <p className="text-sm text-muted-text">
-                        Only real vendor-uploaded photos are displayed here.
+                      <p className="font-semibold text-ink">{artwork.label} illustration</p>
+                      <p className="mt-0.5 text-sm text-muted-text">
+                        No workshop photos uploaded yet. Showing trade illustration matching this vendor&apos;s work.
                       </p>
                     </div>
+                    {isOwner && (
+                      <Button asChild size="touch" variant="outline" className="shrink-0">
+                        <Link to="/dashboard">
+                          <Camera className="h-4 w-4" aria-hidden="true" />
+                          Upload photos
+                        </Link>
+                      </Button>
+                    )}
                   </div>
-                  {isOwner && (
-                    <Button asChild size="touch" variant="outline" className="shrink-0">
-                      <Link to="/dashboard">Upload photos</Link>
-                    </Button>
-                  )}
                 </div>
               )}
             </section>

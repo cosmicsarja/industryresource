@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Spare parts supply technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Ball bearing front view -->
+  <circle cx="176" cy="154" r="88" fill="#0E3A66"/>
+  <circle cx="176" cy="154" r="68" fill="#FFFFFF"/>
+  <circle cx="176" cy="154" r="46" fill="#0E3A66"/>
+  <circle cx="176" cy="154" r="28" fill="#EBF0F5"/>
+  <g fill="#52606D" stroke="#0B2440" stroke-width="1.5">
+    <circle cx="176" cy="97" r="9"/>
+    <circle cx="216" cy="114" r="9"/>
+    <circle cx="233" cy="154" r="9"/>
+    <circle cx="216" cy="194" r="9"/>
+    <circle cx="176" cy="211" r="9"/>
+    <circle cx="136" cy="194" r="9"/>
+    <circle cx="119" cy="154" r="9"/>
+    <circle cx="136" cy="114" r="9"/>
+  </g>
+  <!-- Hex nut & bolt on right -->
+  <polygon points="354,68 402,96 402,152 354,180 306,152 306,96" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="354" cy="124" r="22" fill="#EBF0F5" stroke="#0E3A66" stroke-width="3"/>
+  <!-- Brass oil seal ring -->
+  <circle cx="358" cy="222" r="42" fill="#B4500A"/>
+  <circle cx="358" cy="222" r="24" fill="#EBF0F5" stroke="#943F05" stroke-width="2.5"/>
+</svg>

@@ -25,10 +25,11 @@ Every image, icon, and brand asset used in this project is recorded here. We do 
 | Anek Latin, Anek Kannada, Anek Devanagari | Latin, Kannada, Devanagari | 500, 600, 700 | Google Fonts (SIL OFL 1.1). Loaded with `display=swap`; Kannada/Devanagari loaded on demand when selected. |
 | Noto Sans, Noto Sans Kannada, Noto Sans Devanagari | Latin, Kannada, Devanagari | 400, 500, 600, 700 | Google Fonts (SIL OFL 1.1). Loaded with `display=swap`; Kannada/Devanagari loaded on demand when selected. |
 
-## Listing & Workshop Photos
+## Listing & Workshop Artwork
 
-- Vendor, machine, material, and classified photos are **user-uploaded only** (stored in Supabase Storage).
-- When a listing has no uploaded photo, we display a plain grey tile (`#E9EDF1`) with the matching category line icon from `src/components/category-icon.tsx`.
+- Vendor, machine, material, and classified photos are **user-uploaded only** (stored in Supabase Storage). Real vendor-uploaded photos always override fallback artwork.
+- When a vendor has not uploaded a photo yet, `src/lib/category-artwork.ts` displays a **first-party technical SVG trade illustration** matching the vendor's category and listed machines, visibly labelled `"<Trade> illustration"` so it is never mistaken for a photo of that specific workshop.
+- **Files:** `public/category-cards/{cnc-machining,lathe-works,welding-fabrication,hydraulic-repair,foundry-casting,sheet-metal,powder-coating,tool-room,steel-cutting,motor-rewinding,spare-parts,gear-cutting,default}.svg` (first-party, MIT/owner-owned, palette `#0E3A66` / `#EBF0F5` / `#B4500A`).
 - **Excluded:** `supabase/migrations/20260727190000_vendor_thumbnails.sql` contains Unsplash stock photos assigned to real Belagavi workshops. Do **not** run that migration.
 
 ## Shot List for Real Workshop Photography (Owner-Supplied)

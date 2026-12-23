@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="CNC machining technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <!-- Drafting grid -->
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Centerline -->
+  <line x1="240" y1="20" x2="240" y2="280" stroke="#7C8894" stroke-width="1" stroke-dasharray="8 5"/>
+  <line x1="120" y1="206" x2="360" y2="206" stroke="#7C8894" stroke-width="1" stroke-dasharray="8 5"/>
+  <!-- Worktable / vise -->
+  <rect x="92" y="218" width="296" height="24" rx="2" fill="#0B2440"/>
+  <rect x="116" y="212" width="248" height="8" fill="#52606D"/>
+  <rect x="140" y="182" width="22" height="30" fill="#7C8894" stroke="#0E3A66" stroke-width="2"/>
+  <rect x="318" y="182" width="22" height="30" fill="#7C8894" stroke="#0E3A66" stroke-width="2"/>
+  <!-- Machined workpiece block with pocket -->
+  <path d="M162 152h58v22h40v-22h58v60H162z" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="176" y="168" width="28" height="28" fill="#E9EDF1" stroke="#0E3A66" stroke-width="1.5"/>
+  <rect x="276" y="168" width="28" height="28" fill="#E9EDF1" stroke="#0E3A66" stroke-width="1.5"/>
+  <!-- Spindle housing -->
+  <rect x="184" y="0" width="112" height="54" fill="#0E3A66"/>
+  <rect x="200" y="54" width="80" height="26" fill="#FFFFFF" stroke="#0E3A66" stroke-width="2.5"/>
+  <polygon points="214,80 266,80 256,104 224,104" fill="#0E3A66"/>
+  <!-- Collet & end mill -->
+  <rect x="228" y="104" width="24" height="22" fill="#52606D" stroke="#0E3A66" stroke-width="2"/>
+  <rect x="234" y="126" width="12" height="44" fill="#FFFFFF" stroke="#0E3A66" stroke-width="2"/>
+  <path d="M234 134l12 8M234 146l12 8M234 158l12 8" stroke="#0E3A66" stroke-width="2"/>
+  <!-- Cutting contact accent -->
+  <rect x="229" y="168" width="22" height="8" rx="1" fill="#B4500A"/>
+  <path d="M214 164l-8-8M266 164l8-8M218 156l-10-2M262 156l10-2" stroke="#B4500A" stroke-width="2" stroke-linecap="round"/>
+  <!-- Dimension arrows -->
+  <g stroke="#0E3A66" stroke-width="1.5">
+    <line x1="162" y1="262" x2="318" y2="262"/>
+    <line x1="162" y1="252" x2="162" y2="270"/>
+    <line x1="318" y1="252" x2="318" y2="270"/>
+    <circle cx="162" cy="262" r="2.5" fill="#0E3A66"/>
+    <circle cx="318" cy="262" r="2.5" fill="#0E3A66"/>
+  </g>
+</svg>

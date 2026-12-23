@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FeaturedBadge, VerifiedBadge, ZoneBadge, StarRating } from "@/components/badges";
 import { WhatsAppButton } from "@/components/whatsapp-button";
-import { CategoryIcon } from "@/components/category-icon";
+import { getCategoryArtwork } from "@/lib/category-artwork";
 import { SpecPlate, vendorMachinesToSpecRows } from "@/components/spec-plate";
 import { cn } from "@/lib/utils";
 
@@ -38,12 +38,18 @@ export function VendorCard({
 }) {
   const specRows = vendorMachinesToSpecRows(v.machine_list);
   const showFeatured = Boolean(v.is_featured || v.subscription_plan === "premium" || v.subscription_plan === "gold");
+  const artwork = getCategoryArtwork({
+    categorySlug: v.category?.slug,
+    categoryName: v.category?.name,
+    machineList: v.machine_list,
+    description: v.description,
+  });
 
   const media = (
     <div
       className={cn(
-        "relative overflow-hidden bg-muted shrink-0",
-        layout === "list" ? "w-full sm:w-56 aspect-[16/10] sm:aspect-auto sm:min-h-[160px]" : "aspect-[16/10]",
+        "relative overflow-hidden bg-muted shrink-0 border-b border-border",
+        layout === "list" ? "w-full sm:w-56 aspect-[16/10] sm:aspect-auto sm:min-h-[160px] sm:border-b-0 sm:border-r" : "aspect-[16/10]",
       )}
     >
       {v.primary_photo ? (
@@ -56,10 +62,19 @@ export function VendorCard({
           loading="lazy"
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-muted text-muted-text">
-          <CategoryIcon slug={v.category?.slug ?? v.category?.name} className="h-10 w-10 text-muted-text" />
-          <span className="text-[13px] font-medium">{v.category?.name ?? "Industrial workshop"}</span>
-        </div>
+        <>
+          <img
+            src={artwork.src}
+            alt={`${artwork.label} illustration`}
+            width={480}
+            height={300}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+          <span className="absolute bottom-2 right-2 rounded-[4px] border border-border bg-surface px-1.5 py-0.5 text-[11px] font-medium leading-tight text-muted-text">
+            {artwork.label} illustration
+          </span>
+        </>
       )}
       {(v.is_verified || showFeatured) && (
         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">

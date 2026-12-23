@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Motor rewinding technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Motor mounting base -->
+  <rect x="130" y="246" width="220" height="16" rx="2" fill="#0B2440"/>
+  <!-- Outer stator housing -->
+  <circle cx="240" cy="150" r="102" fill="#0E3A66"/>
+  <!-- Cooling ribs -->
+  <g stroke="#0B2440" stroke-width="4" stroke-linecap="round">
+    <line x1="128" y1="150" x2="146" y2="150"/>
+    <line x1="334" y1="150" x2="352" y2="150"/>
+    <line x1="146" y1="98" x2="162" y2="106"/>
+    <line x1="318" y1="106" x2="334" y2="98"/>
+    <line x1="146" y1="202" x2="162" y2="194"/>
+    <line x1="318" y1="194" x2="334" y2="202"/>
+  </g>
+  <!-- Lamination core -->
+  <circle cx="240" cy="150" r="82" fill="#FFFFFF"/>
+  <!-- Copper winding coils ring (8 stator slots) -->
+  <g fill="#B4500A" stroke="#943F05" stroke-width="1.5">
+    <circle cx="240" cy="84" r="13"/>
+    <circle cx="287" cy="103" r="13"/>
+    <circle cx="306" cy="150" r="13"/>
+    <circle cx="287" cy="197" r="13"/>
+    <circle cx="240" cy="216" r="13"/>
+    <circle cx="193" cy="197" r="13"/>
+    <circle cx="174" cy="150" r="13"/>
+    <circle cx="193" cy="103" r="13"/>
+  </g>
+  <!-- Rotor bore & shaft -->
+  <circle cx="240" cy="150" r="46" fill="#EBF0F5" stroke="#0E3A66" stroke-width="3"/>
+  <circle cx="240" cy="150" r="18" fill="#52606D" stroke="#0E3A66" stroke-width="3"/>
+  <rect x="235" y="128" width="10" height="10" fill="#0B2440"/>
+  <!-- Terminal box -->
+  <rect x="212" y="28" width="56" height="24" rx="2" fill="#52606D" stroke="#0E3A66" stroke-width="2.5"/>
+</svg>

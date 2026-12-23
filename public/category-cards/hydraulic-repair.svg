@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Hydraulic repair technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Hydraulic hose connection -->
+  <path d="M124 148v-56c0-18 14-30 32-30h124" fill="none" stroke="#0B2440" stroke-width="7" stroke-linecap="round"/>
+  <!-- Pressure gauge -->
+  <circle cx="316" cy="62" r="34" fill="#FFFFFF" stroke="#0E3A66" stroke-width="4"/>
+  <circle cx="316" cy="62" r="24" fill="none" stroke="#D5DCE3" stroke-width="3" stroke-dasharray="6 4"/>
+  <line x1="316" y1="62" x2="332" y2="46" stroke="#B4500A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="316" cy="62" r="4" fill="#0E3A66"/>
+  <!-- Cylinder barrel cutaway -->
+  <rect x="74" y="148" width="232" height="90" rx="4" fill="#0E3A66"/>
+  <rect x="90" y="162" width="200" height="62" fill="#FFFFFF"/>
+  <!-- Hydraulic oil chamber tint -->
+  <rect x="90" y="162" width="110" height="62" fill="#D5DCE3"/>
+  <!-- Piston head & amber seals -->
+  <rect x="200" y="162" width="26" height="62" fill="#0E3A66"/>
+  <rect x="205" y="162" width="5" height="62" fill="#B4500A"/>
+  <rect x="216" y="162" width="5" height="62" fill="#B4500A"/>
+  <!-- Chrome piston rod -->
+  <rect x="226" y="180" width="176" height="26" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <rect x="228" y="186" width="172" height="6" fill="#D5DCE3"/>
+  <!-- Rod gland / clevis eye -->
+  <rect x="292" y="156" width="24" height="74" rx="2" fill="#52606D" stroke="#0E3A66" stroke-width="2"/>
+  <circle cx="418" cy="193" r="22" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <circle cx="418" cy="193" r="9" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2.5"/>
+  <!-- Rear clevis mount -->
+  <rect x="44" y="166" width="30" height="54" rx="3" fill="#0B2440"/>
+  <circle cx="59" cy="193" r="8" fill="#EBF0F5"/>
+  <!-- Port bosses -->
+  <rect x="114" y="138" width="20" height="14" fill="#52606D"/>
+  <rect x="266" y="138" width="20" height="14" fill="#52606D"/>
+</svg>
