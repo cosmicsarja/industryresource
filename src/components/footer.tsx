@@ -23,9 +23,9 @@ export function Footer() {
         <FooterBannerAd />
       </div>
 
-      <div className="ir-container grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="ir-container grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-5">
         {/* Brand */}
-        <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+        <div className="col-span-2 space-y-3 lg:col-span-1">
           <Link to="/" className="inline-flex items-center gap-2.5 text-white">
             <img
               src="/logo-96.png"

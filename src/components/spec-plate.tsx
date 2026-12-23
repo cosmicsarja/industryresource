@@ -30,7 +30,7 @@ export function SpecPlate({
   return (
     <div className={cn("overflow-hidden rounded-[4px] border border-border bg-page", className)}>
       {caption && (
-        <div className="border-b border-border bg-secondary px-2 py-1 text-[13px] font-semibold text-ink">
+        <div className="border-b border-border bg-secondary px-2.5 py-1.5 text-[12px] font-semibold text-muted-text">
           {caption}
         </div>
       )}
@@ -41,17 +41,17 @@ export function SpecPlate({
               <th
                 scope="row"
                 className={cn(
-                  "px-2 py-1.5 text-left font-medium text-muted-text align-top",
-                  hasMeta ? "w-[36%]" : "w-[44%]",
+                  "whitespace-nowrap px-2.5 py-1.5 text-left font-medium text-muted-text align-top",
+                  hasMeta ? "w-[1%]" : "w-[36%]",
                 )}
               >
                 {row.label}
               </th>
-              <td className="px-2 py-1.5 font-semibold text-ink align-top tabular-nums">
+              <td className="px-2.5 py-1.5 font-semibold text-ink align-top break-words tabular-nums">
                 {row.value}
               </td>
               {hasMeta && (
-                <td className="w-[22%] border-l border-border px-2 py-1.5 text-right font-medium text-muted-text align-top tabular-nums">
+                <td className="w-[1%] whitespace-nowrap border-l border-border px-2.5 py-1.5 text-right font-medium text-muted-text align-top tabular-nums">
                   {row.meta ?? "—"}
                 </td>
               )}

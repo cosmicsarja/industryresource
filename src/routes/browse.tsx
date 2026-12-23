@@ -328,7 +328,7 @@ function BrowsePage() {
               e.preventDefault();
               setFilter({ q: qInput.trim() || undefined });
             }}
-            className="mt-3 flex gap-2"
+            className="mt-3 flex flex-col gap-2 sm:flex-row"
           >
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text" aria-hidden="true" />
@@ -340,14 +340,16 @@ function BrowsePage() {
                 aria-label="Search workshops"
               />
             </div>
-            <Button type="submit" size="touch">Search</Button>
-            <MobileFilterSheet
-              activeCount={chips.length}
-              resultCount={total}
-              onReset={resetAll}
-            >
-              {filterForm}
-            </MobileFilterSheet>
+            <div className="flex gap-2">
+              <Button type="submit" size="touch" className="flex-1 sm:flex-none">Search</Button>
+              <MobileFilterSheet
+                activeCount={chips.length}
+                resultCount={total}
+                onReset={resetAll}
+              >
+                {filterForm}
+              </MobileFilterSheet>
+            </div>
           </form>
         </div>
       </div>
@@ -365,14 +367,14 @@ function BrowsePage() {
 
         {/* Results */}
         <main id="main-content" className="min-w-0 flex-1 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-border bg-surface px-4 py-3">
+          <div className="flex flex-col gap-2.5 rounded-[6px] border border-border bg-surface px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
             <p className="text-sm font-medium text-ink tabular-nums">
               {isLoading ? "Loading workshops..." : `${total} workshop${total === 1 ? "" : "s"} found`}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 sm:justify-end">
               <Label htmlFor="browse-sort" className="sr-only">Sort by</Label>
               <Select value={sp.sort ?? "rating"} onValueChange={(v) => setFilter({ sort: v }, true)}>
-                <SelectTrigger id="browse-sort" className="w-40">
+                <SelectTrigger id="browse-sort" className="flex-1 sm:w-40 sm:flex-none">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

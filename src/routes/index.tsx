@@ -229,16 +229,25 @@ function HomePage() {
           <div className="ir-container py-6 md:py-8">
             <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-center">
               <div>
-                <h1 className="font-display text-[28px] font-bold leading-tight text-primary-foreground md:text-[36px]">
+                <h1 className="font-display text-[26px] font-bold leading-tight text-primary-foreground sm:text-[30px] md:text-[36px]">
                   Find industrial workshops in Belagavi
                 </h1>
                 <p className="mt-1.5 text-sm text-footer-foreground md:text-base">
                   Search by machine, category or zone. Contact vendors directly on WhatsApp.
                 </p>
+                {vendorIndex.length > 0 && (
+                  <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-primary-foreground/90 tabular-nums">
+                    <span>{vendorIndex.length} active workshops</span>
+                    <span aria-hidden="true" className="text-white/40">•</span>
+                    <span>{Object.keys(zoneCounts).length} industrial zones</span>
+                    <span aria-hidden="true" className="text-white/40">•</span>
+                    <span>{categories.length} categories</span>
+                  </p>
+                )}
 
                 <form
                   onSubmit={onSearch}
-                  className="mt-4 grid gap-2 rounded-[4px] border border-primary-hover bg-surface p-2 text-ink md:grid-cols-[1fr_1.4fr_1fr_auto]"
+                  className="mt-4 grid grid-cols-1 gap-2 rounded-[4px] border border-primary-hover bg-surface p-2 text-ink sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1fr_auto]"
                   role="search"
                   aria-label="Hero workshop search"
                 >
@@ -341,13 +350,13 @@ function HomePage() {
           </div>
 
           {catsLoading ? (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6">
               {Array.from({ length: 12 }).map((_, i) => (
                 <div key={i} className="h-24 animate-pulse rounded-[6px] border border-border bg-surface" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6">
               {categories.map((c) => {
                 const count = categoryCounts[c.id] ?? 0;
                 return (
@@ -355,7 +364,7 @@ function HomePage() {
                     key={c.id}
                     to="/browse"
                     search={{ category: c.slug } as never}
-                    className="group flex flex-col justify-between gap-2 rounded-[6px] border border-border bg-surface p-3.5 transition-colors hover:border-primary hover:bg-page"
+                    className="group flex min-h-[88px] flex-col justify-between gap-2 rounded-[6px] border border-border bg-surface p-3 transition-colors hover:border-primary hover:bg-page sm:min-h-[96px] sm:p-3.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="grid h-9 w-9 place-items-center rounded-[4px] border border-border bg-page text-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
@@ -442,7 +451,7 @@ function HomePage() {
                   Post a CNC, lathe, welding or material need to collect direct quotes from workshops.
                 </p>
               </div>
-              <Button asChild variant="action" size="touch" className="shrink-0">
+              <Button asChild variant="action" size="touch" className="w-full shrink-0 sm:w-auto">
                 <Link to="/post-requirement">Post the first requirement</Link>
               </Button>
             </div>
@@ -543,7 +552,7 @@ function HomePage() {
             </div>
           </div>
 
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
             {BELAGAVI_HUBS.map((z) => {
               const count = zoneCounts[z] ?? 0;
               return (
@@ -551,13 +560,13 @@ function HomePage() {
                   key={z}
                   to="/browse"
                   search={{ zone: z } as never}
-                  className="flex min-h-[52px] items-center justify-between gap-3 rounded-[6px] border border-border bg-surface px-4 py-3 transition-colors hover:border-primary hover:bg-page"
+                  className="flex min-h-[52px] items-center justify-between gap-2 rounded-[6px] border border-border bg-surface px-3 py-3 transition-colors hover:border-primary hover:bg-page sm:px-4"
                 >
-                  <span className="flex items-center gap-2 font-semibold text-ink">
+                  <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ink sm:gap-2">
                     <MapPin className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                    {z}
+                    <span className="truncate">{z}</span>
                   </span>
-                  <span className="rounded-[4px] border border-border bg-page px-2 py-0.5 text-[13px] font-semibold tabular-nums text-muted-text">
+                  <span className="shrink-0 rounded-[4px] border border-border bg-page px-2 py-0.5 text-[13px] font-semibold tabular-nums text-muted-text">
                     {count}
                   </span>
                 </Link>
@@ -617,15 +626,15 @@ function HomePage() {
           </div>
 
           <div className="overflow-x-auto rounded-[6px] border border-border bg-surface">
-            <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+            <table className="w-full border-collapse text-left text-[13px] sm:text-sm">
               <thead className="border-b border-border bg-page">
                 <tr>
-                  <th className="px-4 py-3 font-display text-base font-semibold text-ink">Feature</th>
-                  <th className="px-4 py-3 font-display text-base font-semibold text-ink">
-                    Free <span className="ml-1 font-bold text-primary tabular-nums">₹0</span>
+                  <th className="px-3 py-3 font-display text-sm font-semibold text-ink sm:px-4 sm:text-base">Feature</th>
+                  <th className="px-3 py-3 font-display text-sm font-semibold text-ink sm:px-4 sm:text-base">
+                    Free <span className="block font-bold text-primary tabular-nums sm:ml-1 sm:inline">₹0</span>
                   </th>
-                  <th className="border-l border-border bg-premium-bg/50 px-4 py-3 font-display text-base font-semibold text-premium">
-                    Premium <span className="ml-1 font-bold tabular-nums">₹4,000 / year</span>
+                  <th className="border-l border-border bg-premium-bg/50 px-3 py-3 font-display text-sm font-semibold text-premium sm:px-4 sm:text-base">
+                    Premium <span className="block font-bold tabular-nums sm:ml-1 sm:inline">₹4,000/yr</span>
                   </th>
                 </tr>
               </thead>
@@ -643,10 +652,10 @@ function HomePage() {
                   },
                 ].map((row) => (
                   <tr key={row.label}>
-                    <th scope="row" className="px-4 py-3 font-medium text-ink">
+                    <th scope="row" className="px-3 py-2.5 font-medium text-ink sm:px-4 sm:py-3">
                       {row.label}
                     </th>
-                    <td className="px-4 py-3 text-muted-text">
+                    <td className="px-3 py-2.5 text-muted-text sm:px-4 sm:py-3">
                       {row.free === true ? (
                         <Check className="h-4 w-4 text-success" aria-label="Included" />
                       ) : row.free === false ? (
@@ -655,7 +664,7 @@ function HomePage() {
                         row.free
                       )}
                     </td>
-                    <td className="border-l border-border bg-premium-bg/20 px-4 py-3 font-medium text-ink">
+                    <td className="border-l border-border bg-premium-bg/20 px-3 py-2.5 font-medium text-ink sm:px-4 sm:py-3">
                       {row.premium === true ? (
                         <Check className="h-4 w-4 text-success" aria-label="Included" />
                       ) : (

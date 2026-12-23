@@ -207,13 +207,13 @@ function RequirementsPage() {
         </aside>
 
         <main id="main-content" className="min-w-0 flex-1 space-y-4">
-          <div className="flex flex-wrap items-center gap-2 rounded-[6px] border border-border bg-surface p-3">
+          <div className="flex flex-col gap-2 rounded-[6px] border border-border bg-surface p-3 sm:flex-row sm:flex-wrap sm:items-center">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 setFilter({ q: qInput.trim() || undefined });
               }}
-              className="flex flex-1 gap-2 min-w-[220px]"
+              className="flex flex-1 gap-2"
             >
               <div className="relative flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text" aria-hidden="true" />
@@ -226,16 +226,18 @@ function RequirementsPage() {
               </div>
               <Button type="submit" size="touch">Search</Button>
             </form>
-            <MobileFilterSheet activeCount={chips.length} resultCount={total} onReset={resetAll}>
-              {filterForm}
-            </MobileFilterSheet>
-            <Select value={sp.sort ?? "urgent"} onValueChange={(v) => setFilter({ sort: v })}>
-              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="urgent">Urgent first</SelectItem>
-                <SelectItem value="newest">Newest first</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <MobileFilterSheet activeCount={chips.length} resultCount={total} onReset={resetAll}>
+                {filterForm}
+              </MobileFilterSheet>
+              <Select value={sp.sort ?? "urgent"} onValueChange={(v) => setFilter({ sort: v })}>
+                <SelectTrigger className="flex-1 sm:w-44 sm:flex-none"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="urgent">Urgent first</SelectItem>
+                  <SelectItem value="newest">Newest first</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">

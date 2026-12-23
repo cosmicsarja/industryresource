@@ -99,7 +99,7 @@ export function Navbar() {
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-40 w-full border-b border-primary-hover bg-primary text-primary-foreground">
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-primary text-primary-foreground">
         {/* ─── DESKTOP UTILITY ROW ────────────────────────────────────────── */}
         <div className="hidden border-b border-white/15 bg-primary-hover md:block">
           <div className="ir-container flex h-9 items-center justify-between gap-4 text-[13px] text-footer-foreground">
@@ -238,8 +238,8 @@ export function Navbar() {
 
         {/* ─── DESKTOP MAIN ROW ───────────────────────────────────────────── */}
         <div className="hidden md:block">
-          <div className="ir-container flex h-16 items-center gap-4">
-            <Link to="/" className="flex shrink-0 items-center gap-2.5 text-primary-foreground">
+          <div className="ir-container flex h-16 items-center gap-3 lg:gap-4">
+            <Link to="/" className="flex shrink-0 items-center gap-2 text-primary-foreground lg:gap-2.5">
               <img
                 src="/logo-96.png"
                 alt="IndustryResource"
@@ -247,14 +247,14 @@ export function Navbar() {
                 height={36}
                 className="h-9 w-9 rounded-[4px] bg-surface object-contain p-0.5"
               />
-              <span className="font-display text-xl font-bold leading-none tracking-tight text-primary-foreground">
+              <span className="font-display text-lg font-bold leading-none tracking-tight text-primary-foreground lg:text-xl">
                 IndustryResource
               </span>
             </Link>
 
             <form
               onSubmit={handleSearch}
-              className="flex flex-1 items-stretch overflow-hidden rounded-[4px] border border-primary-hover bg-surface text-ink"
+              className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-[4px] border border-primary-hover bg-surface text-ink"
               role="search"
               aria-label="Search workshops"
             >
@@ -265,7 +265,7 @@ export function Navbar() {
                 id="hdr-cat"
                 value={categorySlug}
                 onChange={(e) => setCategorySlug(e.target.value)}
-                className="w-44 shrink-0 border-r border-border bg-page px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
+                className="hidden w-36 shrink-0 border-r border-border bg-page px-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:block xl:w-44 xl:px-3"
               >
                 <option value="all">{t("allCategories")}</option>
                 {categories.map((c) => (
@@ -294,7 +294,7 @@ export function Navbar() {
                 id="hdr-zone"
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
-                className="hidden w-40 shrink-0 border-l border-border bg-page px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:block"
+                className="hidden w-36 shrink-0 border-l border-border bg-page px-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary xl:block xl:w-40 xl:px-3"
               >
                 <option value="all">{t("allZones")}</option>
                 {zones
@@ -308,7 +308,7 @@ export function Navbar() {
 
               <button
                 type="submit"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-primary-hover px-4 text-sm font-semibold text-primary-foreground hover:bg-footer cursor-pointer"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 bg-primary-hover px-3.5 text-sm font-semibold text-primary-foreground hover:bg-footer cursor-pointer lg:px-4"
                 aria-label="Search"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
@@ -316,7 +316,7 @@ export function Navbar() {
               </button>
             </form>
 
-            <Button asChild variant="action" size="touch" className="shrink-0">
+            <Button asChild variant="action" size="touch" className="shrink-0 whitespace-nowrap">
               <Link to="/post-requirement">Post requirement</Link>
             </Button>
           </div>
@@ -327,7 +327,7 @@ export function Navbar() {
           aria-label="Primary navigation"
           className="hidden border-t border-white/15 bg-surface text-ink md:block"
         >
-          <div className="ir-container flex h-11 items-center gap-1">
+          <div className="ir-container flex h-11 items-center gap-0.5 lg:gap-1">
             {navItems.map((item) => {
               const active = isActive(item.to);
               return (
@@ -335,7 +335,7 @@ export function Navbar() {
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "inline-flex h-11 items-center gap-1.5 border-b-2 px-3.5 text-sm font-semibold transition-colors",
+                    "inline-flex h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors lg:px-3.5",
                     active
                       ? "border-primary text-primary"
                       : "border-transparent text-ink hover:border-border hover:text-primary",
@@ -347,7 +347,7 @@ export function Navbar() {
               );
             })}
 
-            <div className="ml-auto flex items-center gap-4 text-[13px]">
+            <div className="ml-auto hidden items-center gap-4 whitespace-nowrap text-[13px] lg:flex">
               <Link to="/machines/new" className="font-medium text-link hover:underline">
                 Sell a machine
               </Link>
@@ -427,19 +427,34 @@ export function Navbar() {
           </form>
 
           {mobileMenuOpen && (
-            <div className="border-t border-border bg-surface text-ink ir-overlay-shadow">
+            <div className="max-h-[calc(100vh-116px)] overflow-y-auto border-t border-border bg-surface text-ink ir-overlay-shadow">
+              <div className="flex items-center justify-between gap-3 border-b border-border bg-page px-4 py-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>{city}</span>
+                </div>
+                <Button asChild variant="action" size="touch" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to="/post-requirement">Post requirement</Link>
+                </Button>
+              </div>
               <nav className="flex flex-col divide-y divide-border" aria-label="Mobile menu">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
-                  >
-                    <item.icon className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </Link>
-                ))}
+                {navItems.map((item) => {
+                  const active = isActive(item.to);
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "flex min-h-[48px] items-center gap-3 px-4 text-base font-medium hover:bg-muted",
+                        active ? "bg-page font-semibold text-primary border-l-4 border-primary pl-3" : "text-ink",
+                      )}
+                    >
+                      <item.icon className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
                 <Link
                   to="/register-vendor"
                   onClick={() => setMobileMenuOpen(false)}
@@ -549,12 +564,14 @@ export function Navbar() {
               key={item.label}
               to={item.to}
               className={cn(
-                "flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors",
+                "relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[12px] font-medium transition-colors",
                 item.highlight
-                  ? "text-action"
+                  ? item.active
+                    ? "border-action text-action font-semibold"
+                    : "border-transparent text-action font-semibold"
                   : item.active
-                    ? "text-primary font-semibold"
-                    : "text-muted-text",
+                    ? "border-primary text-primary font-semibold"
+                    : "border-transparent text-muted-text",
               )}
             >
               <item.icon className="h-5 w-5 shrink-0" strokeWidth={item.active || item.highlight ? 2.25 : 1.75} aria-hidden="true" />

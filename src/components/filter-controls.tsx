@@ -27,7 +27,7 @@ export function ActiveFilterChips({
           key={chip.key}
           type="button"
           onClick={chip.onRemove}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-[4px] border border-primary/25 bg-primary/10 px-2.5 py-1 text-[13px] font-medium text-primary hover:bg-primary/15 cursor-pointer"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[4px] border border-primary/25 bg-primary/10 px-2.5 py-1 text-[13px] font-medium text-primary hover:bg-primary/15 cursor-pointer"
         >
           <span>{chip.label}</span>
           <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -60,7 +60,7 @@ export function ViewToggle({
         aria-pressed={view === "grid"}
         aria-label="Grid view"
         className={cn(
-          "grid h-10 w-10 place-items-center transition-colors cursor-pointer",
+          "grid h-11 w-11 place-items-center transition-colors cursor-pointer",
           view === "grid" ? "bg-primary text-primary-foreground" : "text-muted-text hover:bg-muted hover:text-ink",
         )}
       >
@@ -72,7 +72,7 @@ export function ViewToggle({
         aria-pressed={view === "list"}
         aria-label="List view"
         className={cn(
-          "grid h-10 w-10 place-items-center border-l border-input-border transition-colors cursor-pointer",
+          "grid h-11 w-11 place-items-center border-l border-input-border transition-colors cursor-pointer",
           view === "list" ? "bg-primary text-primary-foreground" : "text-muted-text hover:bg-muted hover:text-ink",
         )}
       >

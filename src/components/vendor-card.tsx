@@ -88,7 +88,7 @@ export function VendorCard({
   return (
     <Card
       className={cn(
-        "flex overflow-hidden border-border bg-surface hover:border-primary",
+        "flex overflow-hidden border-border bg-surface transition-colors hover:border-primary",
         layout === "list" ? "flex-col sm:flex-row" : "flex-col h-full",
         className,
       )}
@@ -99,10 +99,10 @@ export function VendorCard({
         className={cn("flex min-w-0 flex-1", layout === "list" ? "flex-col sm:flex-row" : "flex-col")}
       >
         {media}
-        <CardContent className="flex flex-1 flex-col gap-3 p-4 min-w-0">
+        <CardContent className="flex flex-1 flex-col gap-3 p-3.5 sm:p-4 min-w-0">
           <div>
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <h3 className="font-display text-lg font-semibold leading-snug text-ink line-clamp-1">
+              <h3 className="font-display text-lg font-semibold leading-snug text-ink line-clamp-2 break-words">
                 {v.business_name}
               </h3>
               <StarRating value={Number(v.rating_avg) || 0} count={v.rating_count} />
@@ -125,8 +125,8 @@ export function VendorCard({
 
       <div
         className={cn(
-          "flex items-center gap-2 border-t border-border p-3 bg-surface shrink-0",
-          layout === "list" && "sm:flex-col sm:justify-center sm:w-44 sm:border-t-0 sm:border-l",
+          "grid grid-cols-2 items-center gap-2 border-t border-border bg-surface p-3 shrink-0",
+          layout === "list" && "sm:flex sm:w-44 sm:flex-col sm:justify-center sm:border-t-0 sm:border-l",
         )}
       >
         <WhatsAppButton
@@ -136,9 +136,9 @@ export function VendorCard({
           pageContext={v.zone ? `${v.category?.name ?? "Workshop"} in ${v.zone}` : v.category?.name ?? "Workshop profile"}
           label="WhatsApp"
           size="touch"
-          className="flex-1 sm:w-full"
+          className="w-full min-w-0 whitespace-nowrap"
         />
-        <Button asChild size="touch" variant="outline" className="flex-1 sm:w-full">
+        <Button asChild size="touch" variant="outline" className="w-full min-w-0 whitespace-nowrap">
           <Link to="/vendor/$slug" params={{ slug: v.slug }}>
             View profile
           </Link>

@@ -486,11 +486,11 @@ function VendorPage() {
         />
 
         {/* ─── PROFILE HEADER CARD ────────────────────────────────────────── */}
-        <section className="mt-4 rounded-[6px] border border-border bg-surface p-5 md:p-6">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="flex items-start gap-4 min-w-0">
+        <section className="mt-4 rounded-[6px] border border-border bg-surface p-4 sm:p-5 md:p-6">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex items-start gap-3 sm:gap-4 min-w-0">
               {/* Thumbnail / Trade illustration */}
-              <div className="hidden h-20 w-32 shrink-0 overflow-hidden rounded-[4px] border border-border bg-muted sm:block">
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-[4px] border border-border bg-muted sm:h-20 sm:w-32">
                 {primaryPhoto ? (
                   <img
                     src={primaryPhoto}
@@ -532,9 +532,21 @@ function VendorPage() {
                   </div>
                 )}
 
-                <h1 className="font-display text-[26px] font-bold leading-tight text-primary md:text-[32px]">
-                  {vendor.business_name}
-                </h1>
+                <div className="flex items-start justify-between gap-2">
+                  <h1 className="font-display text-[22px] font-bold leading-tight text-primary sm:text-[26px] md:text-[32px]">
+                    {vendor.business_name}
+                  </h1>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10 shrink-0 sm:hidden"
+                    onClick={handleShare}
+                    aria-label="Share profile"
+                  >
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
 
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-text">
                   {vendor.category?.name && (
@@ -1069,7 +1081,7 @@ function VendorPage() {
 
       {/* ─── STICKY MOBILE WHATSAPP + CALL BAR (above mobile bottom nav) ── */}
       <div
-        className="fixed inset-x-0 z-30 border-t border-border bg-surface px-4 py-2.5 md:hidden"
+        className="fixed inset-x-0 z-30 border-t border-border bg-surface px-4 py-2.5 ir-overlay-shadow md:hidden"
         style={{ bottom: "calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px))" }}
       >
         <div className="grid grid-cols-2 gap-2">

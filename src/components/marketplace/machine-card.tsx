@@ -37,7 +37,7 @@ export function MachineCard({ m, layout = "grid" }: { m: MachineCardData; layout
   return (
     <Card
       className={cn(
-        "flex overflow-hidden border-border bg-surface hover:border-primary",
+        "flex overflow-hidden border-border bg-surface transition-colors hover:border-primary",
         layout === "list" ? "flex-col sm:flex-row" : "flex-col h-full",
       )}
     >
@@ -48,8 +48,8 @@ export function MachineCard({ m, layout = "grid" }: { m: MachineCardData; layout
       >
         <div
           className={cn(
-            "relative overflow-hidden bg-muted shrink-0",
-            layout === "list" ? "w-full sm:w-52 aspect-[16/10] sm:aspect-auto" : "aspect-[16/10]",
+            "relative overflow-hidden border-b border-border bg-muted shrink-0",
+            layout === "list" ? "w-full sm:w-52 aspect-[16/10] sm:aspect-auto sm:border-b-0 sm:border-r" : "aspect-[16/10]",
           )}
         >
           {m.primary_photo ? (

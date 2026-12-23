@@ -633,7 +633,7 @@ function MachineDetail() {
       {/* Sticky mobile WhatsApp + Call bar */}
       {vendor && (
         <div
-          className="fixed inset-x-0 z-30 border-t border-border bg-surface px-4 py-2.5 md:hidden"
+          className="fixed inset-x-0 z-30 border-t border-border bg-surface px-4 py-2.5 ir-overlay-shadow md:hidden"
           style={{ bottom: "calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px))" }}
         >
           <div className="grid grid-cols-2 gap-2">

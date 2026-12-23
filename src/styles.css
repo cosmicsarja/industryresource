@@ -137,7 +137,15 @@
     color: var(--ink);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 120px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 118px;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-top: 160px;
+    }
   }
 
   body {
@@ -148,6 +156,7 @@
     font-size: 14px;
     line-height: 1.5;
     overflow-x: clip;
+    overflow-wrap: break-word;
   }
 
   h1,
