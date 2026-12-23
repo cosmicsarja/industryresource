@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/lib/i18n";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
 import {
   Phone,
@@ -931,19 +932,7 @@ function VendorPage() {
                           </div>
                           <div className="flex items-center gap-2">
                             <StarRating value={Number(r.rating) || 0} showEmpty />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                toast.info(
-                                  "Review reporting activates once Phase 7 moderation migration is applied. Email admin@industryresource.in for urgent flags.",
-                                )
-                              }
-                              className="inline-flex items-center gap-1 rounded-[4px] px-2 py-1 text-[13px] text-muted-text hover:bg-muted hover:text-danger cursor-pointer"
-                              aria-label="Report review"
-                            >
-                              <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                              Report
-                            </button>
+                            <ReportReviewButton reviewId={String(r.id)} isSignedIn={Boolean(user)} />
                           </div>
                         </div>
                         {Boolean(r.title) && <h3 className="font-semibold text-ink">{String(r.title)}</h3>}
@@ -1416,7 +1405,119 @@ function EnquiryForm({
   );
 }
 
-// ─── Review Form (never hardcodes is_verified = true) ─────────────────────────
+// ─── Report Review Dialog (writes to public.review_reports) ──────────────────
+
+function ReportReviewButton({ reviewId, isSignedIn }: { reviewId: string; isSignedIn: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<"spam" | "fake_deal" | "abusive" | "wrong_vendor" | "other">("spam");
+  const [details, setDetails] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) {
+      toast.error("Please sign in to report a review.");
+      setBusy(false);
+      return;
+    }
+
+    const { error } = await compatibleSupabase.from("review_reports").insert({
+      review_id: reviewId,
+      reporter_id: u.user.id,
+      reason,
+      details: details.trim() || null,
+    });
+    setBusy(false);
+
+    if (error) {
+      if (error.code === "23505") toast.info("You already reported this review.");
+      else toast.error(error.message || "Failed to submit report.");
+      setOpen(false);
+      return;
+    }
+
+    toast.success("Review reported for admin moderation.");
+    setDetails("");
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          if (!isSignedIn) {
+            toast.info("Please sign in to report a review.");
+            return;
+          }
+          setOpen(true);
+        }}
+        className="inline-flex items-center gap-1 rounded-[4px] px-2 py-1 text-[13px] text-muted-text hover:bg-muted hover:text-danger cursor-pointer"
+        aria-label="Report review"
+      >
+        <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+        Report
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-md">
+          <DialogTitle className="font-display text-lg font-bold text-primary">Report review</DialogTitle>
+          <form onSubmit={onSubmit} className="space-y-3">
+            <div>
+              <Label htmlFor={`rep-reason-${reviewId}`} className="text-[13px] font-medium">
+                Reason
+              </Label>
+              <select
+                id={`rep-reason-${reviewId}`}
+                value={reason}
+                onChange={(e) => setReason(e.target.value as typeof reason)}
+                className="mt-1 min-h-[44px] w-full rounded-[4px] border border-input-border bg-surface px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="spam">Spam or promotion</option>
+                <option value="fake_deal">No real transaction / fake review</option>
+                <option value="abusive">Abusive or offensive language</option>
+                <option value="wrong_vendor">Posted on the wrong workshop</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor={`rep-details-${reviewId}`} className="text-[13px] font-medium">
+                Details (optional)
+              </Label>
+              <Textarea
+                id={`rep-details-${reviewId}`}
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                rows={3}
+                placeholder="Share any context for the moderation team..."
+                className="mt-1"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" size="touch" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="destructive" size="touch" loading={busy}>
+                Submit report
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// ─── Review Form (deal-verified via verify_review_deal() trigger) ────────────
+
+interface DealOption {
+  value: string;
+  label: string;
+  type: "enquiry" | "material_order" | "requirement";
+  id: string;
+}
 
 function AddReviewForm({
   vendorId,
@@ -1428,14 +1529,79 @@ function AddReviewForm({
   onReviewed: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [selectedDeal, setSelectedDeal] = useState("");
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [jobType, setJobType] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const { user } = useAuth();
+
+  const { data: deals = [], isLoading: dealsLoading } = useQuery({
+    enabled: isSignedIn && open && !!user?.id,
+    queryKey: ["my-reviewable-deals", vendorId, user?.id],
+    queryFn: async () => {
+      const [enqRes, ordRes, reqRes] = await Promise.all([
+        supabase
+          .from("enquiries")
+          .select("id,message,created_at")
+          .eq("vendor_id", vendorId)
+          .eq("customer_id", user!.id)
+          .order("created_at", { ascending: false })
+          .limit(10),
+        supabase
+          .from("material_orders")
+          .select("id,total_amount,created_at")
+          .eq("vendor_id", vendorId)
+          .eq("buyer_id", user!.id)
+          .order("created_at", { ascending: false })
+          .limit(10),
+        supabase
+          .from("requirements")
+          .select("id,title,created_at")
+          .eq("customer_id", user!.id)
+          .order("created_at", { ascending: false })
+          .limit(10),
+      ]);
+
+      const options: DealOption[] = [];
+      for (const o of ordRes.data ?? []) {
+        options.push({
+          value: `material_order:${o.id}`,
+          label: `Order ₹${Number(o.total_amount).toLocaleString("en-IN")} (${new Date(o.created_at).toLocaleDateString("en-IN")})`,
+          type: "material_order",
+          id: o.id,
+        });
+      }
+      for (const e of enqRes.data ?? []) {
+        options.push({
+          value: `enquiry:${e.id}`,
+          label: `Enquiry: ${(e.message ?? "").slice(0, 36)} (${new Date(e.created_at).toLocaleDateString("en-IN")})`,
+          type: "enquiry",
+          id: e.id,
+        });
+      }
+      for (const r of reqRes.data ?? []) {
+        options.push({
+          value: `requirement:${r.id}`,
+          label: `Requirement: ${r.title.slice(0, 36)} (${new Date(r.created_at).toLocaleDateString("en-IN")})`,
+          type: "requirement",
+          id: r.id,
+        });
+      }
+      return options;
+    },
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const deal = deals.find((d) => d.value === selectedDeal);
+    if (!deal) {
+      toast.error("Please select the enquiry, requirement, or order you are reviewing.");
+      return;
+    }
+
     setBusy(true);
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) {
@@ -1444,26 +1610,33 @@ function AddReviewForm({
       return;
     }
 
-    const { error } = await supabase.from("reviews").insert({
+    const { error } = await compatibleSupabase.from("reviews").insert({
       vendor_id: vendorId,
       customer_id: u.user.id,
       rating,
       title: title.trim() || null,
       body: body.trim() || null,
       job_type: jobType.trim() || null,
-      is_verified: false,
+      ...(deal.type === "enquiry" ? { enquiry_id: deal.id } : {}),
+      ...(deal.type === "material_order" ? { material_order_id: deal.id } : {}),
+      ...(deal.type === "requirement" ? { requirement_id: deal.id } : {}),
     });
     setBusy(false);
 
     if (error) {
-      toast.error(error.message || "Failed to submit review");
+      if (error.code === "23505") {
+        toast.error("You have already reviewed this deal.");
+      } else {
+        toast.error(error.message || "Failed to submit review");
+      }
       return;
     }
 
-    toast.success("Thank you — your review has been submitted.");
+    toast.success("Thank you — your verified review has been published.");
     setTitle("");
     setBody("");
     setJobType("");
+    setSelectedDeal("");
     setOpen(false);
     onReviewed();
   };
@@ -1474,7 +1647,7 @@ function AddReviewForm({
         <div>
           <p className="font-semibold text-ink">Worked with this workshop?</p>
           <p className="text-[13px] text-muted-text">
-            Reviews are marked verified only after confirming a real enquiry, requirement, or order.
+            Reviews are verified by linking them to your real enquiry, requirement, or order (one per deal).
           </p>
         </div>
         {isSignedIn ? (
@@ -1493,78 +1666,109 @@ function AddReviewForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-[4px] border border-primary/40 bg-page p-4">
       <div className="flex items-center justify-between border-b border-border pb-2.5">
-        <h3 className="font-display text-base font-bold text-ink">Write a review</h3>
+        <h3 className="font-display text-base font-bold text-ink">Write a verified review</h3>
         <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
           Cancel
         </Button>
       </div>
 
-      <div>
-        <Label className="text-[13px] font-medium text-ink">Rating</Label>
-        <div className="mt-1 flex items-center gap-1">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <button
-              key={star}
-              type="button"
-              onClick={() => setRating(star)}
-              className="grid h-10 w-10 place-items-center rounded-[4px] hover:bg-surface cursor-pointer"
-              aria-label={`Rate ${star} out of 5`}
+      {dealsLoading ? (
+        <p className="text-sm text-muted-text">Checking your enquiries and orders…</p>
+      ) : deals.length === 0 ? (
+        <div className="rounded-[4px] border border-border bg-surface p-4 text-sm text-muted-text">
+          No enquiry, requirement, or order found on your account for this workshop yet. Send an enquiry using the{" "}
+          <strong className="text-ink">Get quote</strong> form first — then you can leave a verified review.
+        </div>
+      ) : (
+        <>
+          <div>
+            <Label htmlFor="rev-deal" className="text-[13px] font-medium text-ink">
+              Select your deal *
+            </Label>
+            <select
+              id="rev-deal"
+              value={selectedDeal}
+              onChange={(e) => setSelectedDeal(e.target.value)}
+              required
+              className="mt-1 min-h-[44px] w-full rounded-[4px] border border-input-border bg-surface px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
             >
-              <Star
-                className={`h-6 w-6 ${star <= rating ? "fill-premium text-premium" : "text-input-border"}`}
-                aria-hidden="true"
+              <option value="">Choose an enquiry, requirement, or order…</option>
+              {deals.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <Label className="text-[13px] font-medium text-ink">Rating</Label>
+            <div className="mt-1 flex items-center gap-1">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRating(star)}
+                  className="grid h-10 w-10 place-items-center rounded-[4px] hover:bg-surface cursor-pointer"
+                  aria-label={`Rate ${star} out of 5`}
+                >
+                  <Star
+                    className={`h-6 w-6 ${star <= rating ? "fill-premium text-premium" : "text-input-border"}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              ))}
+              <span className="ml-2 text-sm font-semibold text-ink tabular-nums">{rating} / 5</span>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="rev-title" className="text-[13px] font-medium">
+                Title (optional)
+              </Label>
+              <Input
+                id="rev-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Accurate CNC turning"
+                className="mt-1"
               />
-            </button>
-          ))}
-          <span className="ml-2 text-sm font-semibold text-ink tabular-nums">{rating} / 5</span>
-        </div>
-      </div>
+            </div>
+            <div>
+              <Label htmlFor="rev-job" className="text-[13px] font-medium">
+                Job type (optional)
+              </Label>
+              <Input
+                id="rev-job"
+                value={jobType}
+                onChange={(e) => setJobType(e.target.value)}
+                placeholder="e.g. Batch turning, welding"
+                className="mt-1"
+              />
+            </div>
+          </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <Label htmlFor="rev-title" className="text-[13px] font-medium">
-            Title (optional)
-          </Label>
-          <Input
-            id="rev-title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Accurate CNC turning"
-            className="mt-1"
-          />
-        </div>
-        <div>
-          <Label htmlFor="rev-job" className="text-[13px] font-medium">
-            Job type (optional)
-          </Label>
-          <Input
-            id="rev-job"
-            value={jobType}
-            onChange={(e) => setJobType(e.target.value)}
-            placeholder="e.g. Batch turning, welding"
-            className="mt-1"
-          />
-        </div>
-      </div>
+          <div>
+            <Label htmlFor="rev-body" className="text-[13px] font-medium">
+              Your review
+            </Label>
+            <Textarea
+              id="rev-body"
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              rows={3}
+              placeholder="Describe quality, turnaround time, and communication..."
+              required
+              className="mt-1"
+            />
+          </div>
 
-      <div>
-        <Label htmlFor="rev-body" className="text-[13px] font-medium">
-          Your review
-        </Label>
-        <Textarea
-          id="rev-body"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          rows={3}
-          placeholder="Describe quality, turnaround time, and communication..."
-          required
-          className="mt-1"
-        />
-      </div>
-
-      <Button type="submit" variant="default" size="touch" className="w-full" loading={busy}>
-        {busy ? "Submitting..." : "Submit review"}
-      </Button>
+          <Button type="submit" variant="default" size="touch" className="w-full" loading={busy}>
+            {busy ? "Submitting..." : "Submit verified review"}
+          </Button>
+        </>
+      )}
     </form>
   );
 }

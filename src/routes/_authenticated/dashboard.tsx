@@ -22,10 +22,11 @@ import { toast } from "sonner";
 import { useRef } from "react";
 
 /**
- * Enable after applying migrations 20260716120000 (machine_orders) and
- * 20260727180000 (requirement_matches) to avoid 404 console errors on live DB.
+ * `requirement_matches` is live (from scripts/phase7_marketplace_features.sql).
+ * `machine_orders` stays gated until 20260716120000_machine_orders.sql is applied.
  */
-const ENABLE_EXTENDED_DASHBOARD_TABLES = false;
+const ENABLE_MATCHED_REQS = true;
+const ENABLE_MACHINE_ORDERS = false;
 import {
   Package,
   MessageSquare,
@@ -772,7 +773,7 @@ function OrdersTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof u
 
   // ── Machine orders ──
   const { data: machineOrders = [], isLoading: machLoading } = useQuery({
-    enabled: ENABLE_EXTENDED_DASHBOARD_TABLES,
+    enabled: ENABLE_MACHINE_ORDERS,
     queryKey: ["my-machine-orders", vendorId],
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1474,7 +1475,7 @@ function VendorOverviewBanner({
 
 function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof useQueryClient> }) {
   const { data: matches = [], isLoading } = useQuery({
-    enabled: ENABLE_EXTENDED_DASHBOARD_TABLES,
+    enabled: ENABLE_MATCHED_REQS,
     queryKey: ["vendor-matched-requirements", vendorId],
     queryFn: async () => {
       const { data, error } = await compatibleSupabase
@@ -1548,6 +1549,20 @@ function MatchedRequirementsTab({ vendorId, qc }: { vendorId: string; qc: Return
                 {req.quantity && <span>Qty: {req.quantity}</span>}
                 {req.material && <span>Material: {req.material}</span>}
               </div>
+
+              {Array.isArray(m.match_reasons) && m.match_reasons.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[12px] font-medium text-muted-text">Why matched:</span>
+                  {m.match_reasons.map((reason: string) => (
+                    <span
+                      key={reason}
+                      className="inline-flex rounded-[4px] border border-success/25 bg-success-bg px-2 py-0.5 text-[12px] font-semibold text-success"
+                    >
+                      {reason}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
                 <div className="text-xs text-muted-foreground">

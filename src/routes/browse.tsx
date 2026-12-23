@@ -16,8 +16,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguage } from "@/lib/i18n";
 import { supabase } from "@/integrations/supabase/client";
+import { compatibleSupabase } from "@/integrations/supabase/client-compat";
 import { CITY_ZONES, CITIES } from "@/lib/marketplace";
-import { MACHINE_CAPABILITY_OPTIONS, vendorMatchesCapability } from "@/lib/matching";
+import { MACHINE_CAPABILITY_OPTIONS } from "@/lib/matching";
 import { Search, Factory } from "lucide-react";
 
 const PAGE_SIZE = 12;
@@ -138,13 +139,32 @@ function BrowsePage() {
       }
 
       if (sp.machine) {
-        // Live DB does not have search_vendors_by_capability RPC yet (see scripts/phase7_marketplace_features.sql),
-        // so filter matching machine_list rows accurately after server-side category/zone/plan filtering.
-        const { data, error } = await qb.limit(200);
+        // Server-side GIN-indexed RPC (live via scripts/phase7_marketplace_features.sql)
+        const { data, error } = await compatibleSupabase.rpc("search_vendors_by_capability", {
+          capability_query: sp.machine,
+          filter_category: selectedCategory?.id ?? null,
+          filter_zone: sp.zone ?? null,
+          min_machine_qty: null,
+        });
         if (error) throw error;
-        const matched = ((data ?? []) as unknown as VendorCardData[]).filter((v) =>
-          vendorMatchesCapability(v.machine_list, sp.machine!),
-        );
+        const catMap = new Map(categories.map((c) => [c.id, { name: c.name, slug: c.slug }]));
+        let matched = (data ?? []).map((v) => ({
+          ...v,
+          category: v.category_id ? catMap.get(v.category_id) ?? null : null,
+        })) as unknown as VendorCardData[];
+        if (sp.q?.trim()) {
+          const term = sp.q.trim().toLowerCase();
+          matched = matched.filter(
+            (v) =>
+              v.business_name.toLowerCase().includes(term) ||
+              (v.description ?? "").toLowerCase().includes(term),
+          );
+        }
+        if (sp.plan) matched = matched.filter((v) => v.subscription_plan === sp.plan);
+        if (sp.verified) matched = matched.filter((v) => v.is_verified);
+        if (sp.sort === "name") {
+          matched.sort((a, b) => a.business_name.localeCompare(b.business_name));
+        }
         return {
           rows: matched.slice(from, to + 1),
           total: matched.length,
