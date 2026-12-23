@@ -206,6 +206,44 @@ function HomePage() {
     },
   });
 
+  const machineIds = machines.map((m) => m.id);
+  const { data: machinePhotos = {} } = useQuery({
+    queryKey: ["home-machine-photos", machineIds],
+    enabled: machineIds.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("machine_photos")
+        .select("machine_id,photo_url,is_primary,sort_order")
+        .in("machine_id", machineIds)
+        .order("is_primary", { ascending: false })
+        .order("sort_order");
+      const map: Record<string, string> = {};
+      for (const p of data ?? []) {
+        if (!map[p.machine_id] || p.is_primary) map[p.machine_id] = p.photo_url;
+      }
+      return map;
+    },
+  });
+
+  const materialIds = materials.map((m) => m.id);
+  const { data: materialPhotos = {} } = useQuery({
+    queryKey: ["home-material-photos", materialIds],
+    enabled: materialIds.length > 0,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("material_photos")
+        .select("material_id,photo_url,is_primary,sort_order")
+        .in("material_id", materialIds)
+        .order("is_primary", { ascending: false })
+        .order("sort_order");
+      const map: Record<string, string> = {};
+      for (const p of data ?? []) {
+        if (!map[p.material_id] || p.is_primary) map[p.material_id] = p.photo_url;
+      }
+      return map;
+    },
+  });
+
   const hasRatings = ratedWorkshops.length > 0;
   const visibleWorkshops = hasRatings ? ratedWorkshops : workshops;
   const hasProducts = machines.length > 0 || materials.length > 0;
@@ -564,10 +602,10 @@ function HomePage() {
             {hasProducts ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {machines.map((m) => (
-                  <MachineCard key={`machine-${m.id}`} m={m} />
+                  <MachineCard key={`machine-${m.id}`} m={{ ...m, primary_photo: machinePhotos[m.id] ?? null }} />
                 ))}
                 {materials.map((m) => (
-                  <MaterialCard key={`material-${m.id}`} m={m} />
+                  <MaterialCard key={`material-${m.id}`} m={{ ...m, primary_photo: materialPhotos[m.id] ?? null }} />
                 ))}
               </div>
             ) : (
