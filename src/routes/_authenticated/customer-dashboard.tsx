@@ -222,20 +222,20 @@ function CustomerDashboard() {
       {/* Tabs */}
       <div className="container mx-auto flex-1 px-4 py-6">
         <Tabs defaultValue="saved">
-          <TabsList className="mb-6 grid w-full max-w-lg grid-cols-4">
-            <TabsTrigger value="saved" className="gap-1.5">
+          <TabsList className="mb-6 grid h-auto w-full max-w-lg grid-cols-2 gap-1 sm:grid-cols-4">
+            <TabsTrigger value="saved" className="min-h-[42px] gap-1.5">
               <Heart className="h-3.5 w-3.5" />
               Saved
             </TabsTrigger>
-            <TabsTrigger value="orders" className="gap-1.5">
+            <TabsTrigger value="orders" className="min-h-[42px] gap-1.5">
               <Layers className="h-3.5 w-3.5" />
               Materials
             </TabsTrigger>
-            <TabsTrigger value="machine-orders" className="gap-1.5">
+            <TabsTrigger value="machine-orders" className="min-h-[42px] gap-1.5">
               <Hammer className="h-3.5 w-3.5" />
               Machines
             </TabsTrigger>
-            <TabsTrigger value="enquiries" className="gap-1.5">
+            <TabsTrigger value="enquiries" className="min-h-[42px] gap-1.5">
               <MessageSquare className="h-3.5 w-3.5" />
               Enquiries
             </TabsTrigger>
@@ -426,6 +426,7 @@ function SavedTab({ userId }: { userId: string }) {
 
 function MachineOrdersTab({ userId }: { userId: string }) {
   const { data: orders = [], isLoading } = useQuery({
+    enabled: false, // Enable after applying supabase/migrations/20260716120000_machine_orders.sql
     queryKey: ["my-machine-orders-buyer", userId],
     queryFn: async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

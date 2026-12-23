@@ -14,7 +14,8 @@ import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { compatibleSupabase, type ClassifiedListingInsert } from "@/integrations/supabase/client-compat";
 import { toast } from "sonner";
-import { ArrowLeft, Upload, X, Zap, Image } from "lucide-react";
+import { ArrowLeft, X, Zap, Image, Wrench, ShoppingBag, Package, Megaphone } from "lucide-react";
+import { compressImageFile } from "@/lib/form-utils";
 
 export const Route = createFileRoute("/_authenticated/listings/new")({
   component: NewListingPage,
@@ -65,11 +66,12 @@ function NewListingPage() {
     },
   });
 
-  const handleFiles = (files: FileList | null) => {
+  const handleFiles = async (files: FileList | null) => {
     if (!files) return;
-    const newFiles = Array.from(files).slice(0, 5 - photos.length);
-    setPhotos((prev) => [...prev, ...newFiles]);
-    newFiles.forEach((file) => {
+    const rawFiles = Array.from(files).slice(0, 5 - photos.length);
+    const compressed = await Promise.all(rawFiles.map((f) => compressImageFile(f, { maxWidth: 1200, quality: 0.82 })));
+    setPhotos((prev) => [...prev, ...compressed]);
+    compressed.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (e) => setPhotoPreviews((prev) => [...prev, e.target?.result as string]);
       reader.readAsDataURL(file);
@@ -127,7 +129,7 @@ function NewListingPage() {
       const { error } = await compatibleSupabase.from("classified_listings").insert(payload);
       if (error) throw error;
 
-      toast.success("✅ Listing posted! It will appear in classifieds.");
+      toast.success("Listing posted! It will appear in classifieds.");
       qc.invalidateQueries({ queryKey: ["classified-listings"] });
       navigate({ to: "/listings" });
     } catch (err: any) {
@@ -168,19 +170,19 @@ function NewListingPage() {
             <Label className="text-sm font-semibold">Listing Type *</Label>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {[
-                { value: "job_work",     label: "Job Work",     emoji: "🔧" },
-                { value: "for_sale",     label: "For Sale",     emoji: "🛒" },
-                { value: "wanted",       label: "Wanted",       emoji: "📦" },
-                { value: "announcement", label: "Announcement", emoji: "📣" },
+                { value: "job_work",     label: "Job work",     Icon: Wrench },
+                { value: "for_sale",     label: "For sale",     Icon: ShoppingBag },
+                { value: "wanted",       label: "Wanted",       Icon: Package },
+                { value: "announcement", label: "Announcement", Icon: Megaphone },
               ].map((t) => (
                 <button
                   key={t.value}
                   type="button"
                   onClick={() => setForm({ ...form, listing_type: t.value })}
-                  className={`rounded-lg border p-3 text-sm font-medium transition ${form.listing_type === t.value ? "border-primary bg-primary/10 text-primary" : "border-border bg-card hover:border-primary/40"}`}
+                  className={`flex flex-col items-center gap-1 rounded-[4px] border p-3 text-sm font-medium transition-colors cursor-pointer ${form.listing_type === t.value ? "border-primary bg-primary/10 text-primary" : "border-border bg-surface hover:border-primary"}`}
                 >
-                  <span className="text-xl">{t.emoji}</span>
-                  <div className="mt-1">{t.label}</div>
+                  <t.Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{t.label}</span>
                 </button>
               ))}
             </div>
@@ -326,7 +328,7 @@ function NewListingPage() {
             </button>
             <div>
               <p className="text-sm font-medium">Mark as Urgent</p>
-              <p className="text-xs text-muted-foreground">Shows a <span className="text-red-600 font-semibold">⚡ Urgent</span> badge on your listing</p>
+              <p className="text-[13px] text-muted-text">Shows an <span className="text-danger font-semibold">Urgent</span> badge on your listing</p>
             </div>
             <Zap className={`ml-auto h-5 w-5 ${form.is_urgent ? "text-red-500" : "text-muted-foreground/40"}`} />
           </div>

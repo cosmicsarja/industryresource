@@ -1,11 +1,16 @@
 User-agent: *
 Allow: /
 
-# Sitemap
-Sitemap: https://industryresource.in/sitemap.xml
+# Sitemap (canonical www domain)
+Sitemap: https://www.industryresource.in/sitemap.xml
 
-# Block admin/authenticated areas from crawling
+# Block private / authenticated areas from crawling
+Disallow: /admin
 Disallow: /dashboard
+Disallow: /customer-dashboard
 Disallow: /post-requirement
+Disallow: /listings/new
+Disallow: /machines/new
+Disallow: /materials/new
 Disallow: /auth
 Disallow: /orders/

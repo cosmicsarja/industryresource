@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Foundry and casting technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Crucible / ladle tilted -->
+  <g transform="translate(152 68) rotate(-28)">
+    <path d="M-40-24h80l-10 64h-60z" fill="#0E3A66" stroke="#0B2440" stroke-width="3"/>
+    <rect x="-46" y="-28" width="92" height="10" rx="2" fill="#52606D"/>
+  </g>
+  <!-- Pouring stream -->
+  <path d="M186 76v102" stroke="#B4500A" stroke-width="9" stroke-linecap="round"/>
+  <!-- Sand mould box (cope & drag) -->
+  <rect x="86" y="156" width="214" height="104" rx="3" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <line x1="86" y1="208" x2="300" y2="208" stroke="#0E3A66" stroke-width="2.5"/>
+  <!-- Mould cavity & sprue -->
+  <path d="M174 156h24v32h44v44H136v-44h38z" fill="#B4500A" opacity="0.9"/>
+  <!-- Finished cast flange housing on right -->
+  <circle cx="378" cy="186" r="64" fill="#0E3A66"/>
+  <circle cx="378" cy="186" r="46" fill="#FFFFFF"/>
+  <circle cx="378" cy="186" r="24" fill="#EBF0F5" stroke="#0E3A66" stroke-width="3"/>
+  <g fill="#EBF0F5">
+    <circle cx="378" cy="131" r="5"/>
+    <circle cx="378" cy="241" r="5"/>
+    <circle cx="323" cy="186" r="5"/>
+    <circle cx="433" cy="186" r="5"/>
+  </g>
+</svg>

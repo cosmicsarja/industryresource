@@ -11,21 +11,43 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
-import { LanguageProvider } from "@/lib/i18n";
+import { LanguageProvider, useLanguage } from "@/lib/i18n";
+
+const SITE_URL = "https://www.industryresource.in";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist.
+    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-10 sm:py-16">
+      <div className="w-full max-w-lg rounded-[6px] border border-border bg-surface p-5 sm:p-8">
+        <p className="font-display text-sm font-semibold text-muted-text">Error 404</p>
+        <h1 className="mt-2 font-display text-2xl font-bold text-primary sm:text-3xl">Page not found</h1>
+        <p className="mt-2 text-sm text-muted-text">
+          The page you tried to open doesn&apos;t exist or may have moved. Try searching or go back to a section below.
         </p>
-        <div className="mt-6">
-          <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <Link
+            to="/"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
             Go home
+          </Link>
+          <Link
+            to="/browse"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-input-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-muted"
+          >
+            Browse workshops
+          </Link>
+          <Link
+            to="/machines"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-input-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-muted"
+          >
+            Machines
+          </Link>
+          <Link
+            to="/requirements"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-input-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-muted"
+          >
+            Requirements
           </Link>
         </div>
       </div>
@@ -33,18 +55,30 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">This page didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Something went wrong. Try again or head home.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Try again</button>
-          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent">Go home</a>
+    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-10 sm:py-16">
+      <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-5 sm:p-8">
+        <h1 className="font-display text-2xl font-bold text-primary">This page didn&apos;t load</h1>
+        <p className="mt-2 text-sm text-muted-text">Something went wrong. Try again or return to the homepage.</p>
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <button
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+          >
+            Try again
+          </button>
+          <a
+            href="/"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-input-border bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-muted"
+          >
+            Go home
+          </a>
         </div>
       </div>
     </div>
@@ -52,38 +86,60 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IndustryResource — India's Multi-City B2B Industrial Marketplace" },
-      { name: "description", content: "Find verified CNC machining, lathe, welding, fabrication and industrial workshops across India. Zone-level precision. Direct WhatsApp connect. No middlemen." },
-      { property: "og:title", content: "IndustryResource — India's Multi-City B2B Industrial Marketplace" },
-      { property: "og:description", content: "Find verified CNC machining, lathe, welding, fabrication and industrial workshops across India. Zone-level precision. Direct WhatsApp connect. No middlemen." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://industryresource.in" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "IndustryResource — India's Multi-City B2B Industrial Marketplace" },
-      { name: "twitter:description", content: "Find verified CNC machining, lathe, welding, fabrication and industrial workshops across India. Zone-level precision. Direct WhatsApp connect." },
-      { property: "og:image", content: "https://industryresource.in/hero-bg.jpg" },
-      { name: "twitter:image", content: "https://industryresource.in/hero-bg.jpg" },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" },
-      // Google AdSense — replace ca-pub-XXXXXXXXXXXXXXXX with your real publisher ID
-      { rel: "preconnect", href: "https://pagead2.googlesyndication.com" },
-    ],
-    scripts: [
-      {
-        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX",
-        async: true,
-        crossOrigin: "anonymous" as const,
-      },
-    ],
-  }),
+  head: () => {
+    const adsClient = import.meta.env.VITE_ADSENSE_CLIENT_ID;
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+        { name: "theme-color", content: "#0E3A66" },
+        { title: "IndustryResource — B2B Industrial Marketplace in Belagavi" },
+        {
+          name: "description",
+          content:
+            "Find CNC machining, lathe, welding, fabrication and hydraulic repair workshops in Belagavi. Compare machines and contact vendors directly on WhatsApp.",
+        },
+        { property: "og:site_name", content: "IndustryResource" },
+        { property: "og:title", content: "IndustryResource — B2B Industrial Marketplace in Belagavi" },
+        {
+          property: "og:description",
+          content:
+            "Find CNC machining, lathe, welding, fabrication and hydraulic repair workshops in Belagavi. Contact vendors directly on WhatsApp.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:url", content: SITE_URL },
+        { property: "og:image", content: `${SITE_URL}/hero-bg.jpg` },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "IndustryResource — B2B Industrial Marketplace in Belagavi" },
+        {
+          name: "twitter:description",
+          content:
+            "Find CNC machining, lathe, welding, fabrication and hydraulic repair workshops in Belagavi. Direct WhatsApp connect.",
+        },
+        { name: "twitter:image", content: `${SITE_URL}/hero-bg.jpg` },
+      ],
+      links: [
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "apple-touch-icon", href: "/logo-128.png" },
+        { rel: "stylesheet", href: appCss },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Anek+Latin:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap",
+        },
+      ],
+      scripts: adsClient
+        ? [
+            {
+              src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsClient}`,
+              async: true,
+              crossOrigin: "anonymous" as const,
+            },
+          ]
+        : [],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -92,16 +148,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <head><HeadContent /></head>
-      <body>
-        {/* Fixed glass background — blobs + grain texture, z-index below all content */}
-        <div className="ir-bg-root" aria-hidden="true">
-          <div className="ir-blob ir-blob-orange" />
-          <div className="ir-blob ir-blob-teal" />
-          <div className="ir-blob ir-blob-indigo" />
-          <div className="ir-grain" />
-        </div>
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body className="bg-page text-ink">
         {children}
         <Scripts />
       </body>
@@ -109,13 +160,51 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Dynamically load Kannada / Devanagari fonts only when the user selects those languages. */
+function ScriptFontLoader() {
+  const { lang } = useLanguage();
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.lang = lang;
+
+    const ensureFont = (id: string, href: string) => {
+      if (document.getElementById(id)) return;
+      const link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      link.href = href;
+      document.head.appendChild(link);
+    };
+
+    if (lang === "kn") {
+      ensureFont(
+        "ir-font-kn",
+        "https://fonts.googleapis.com/css2?family=Anek+Kannada:wght@500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap",
+      );
+    } else if (lang === "hi" || lang === "mr") {
+      ensureFont(
+        "ir-font-deva",
+        "https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap",
+      );
+    }
+  }, [lang]);
+
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
+        <ScriptFontLoader />
         <Outlet />
-        <Toaster position="top-right" richColors />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            className: "rounded-[4px] border border-border bg-surface text-ink ir-overlay-shadow",
+          }}
+        />
       </LanguageProvider>
     </QueryClientProvider>
   );

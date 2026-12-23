@@ -92,6 +92,7 @@ export type ClassifiedListingInsert = ClassifiedListing["Insert"];
 type RequirementMatch = {
   Row: {
     id: string;
+    match_reasons: string[];
     match_score: number;
     notified_at: string;
     requirement_id: string;
@@ -100,6 +101,7 @@ type RequirementMatch = {
   };
   Insert: {
     id?: string;
+    match_reasons?: string[];
     match_score?: number;
     notified_at?: string;
     requirement_id: string;
@@ -108,6 +110,7 @@ type RequirementMatch = {
   };
   Update: {
     id?: string;
+    match_reasons?: string[];
     match_score?: number;
     notified_at?: string;
     requirement_id?: string;
@@ -132,6 +135,74 @@ type RequirementMatch = {
   ];
 };
 
+type ReviewReport = {
+  Row: {
+    created_at: string;
+    details: string | null;
+    id: string;
+    reason: string;
+    reporter_id: string;
+    review_id: string;
+    status: string;
+  };
+  Insert: {
+    created_at?: string;
+    details?: string | null;
+    id?: string;
+    reason: string;
+    reporter_id: string;
+    review_id: string;
+    status?: string;
+  };
+  Update: {
+    created_at?: string;
+    details?: string | null;
+    id?: string;
+    reason?: string;
+    reporter_id?: string;
+    review_id?: string;
+    status?: string;
+  };
+  Relationships: [
+    {
+      foreignKeyName: "review_reports_review_id_fkey";
+      columns: ["review_id"];
+      isOneToOne: false;
+      referencedRelation: "reviews";
+      referencedColumns: ["id"];
+    },
+    {
+      foreignKeyName: "review_reports_reporter_id_fkey";
+      columns: ["reporter_id"];
+      isOneToOne: false;
+      referencedRelation: "profiles";
+      referencedColumns: ["id"];
+    },
+  ];
+};
+
+type ExistingReviews = Database["public"]["Tables"]["reviews"];
+type CompatibleReviews = Omit<ExistingReviews, "Row" | "Insert" | "Update"> & {
+  Row: ExistingReviews["Row"] & {
+    enquiry_id: string | null;
+    material_order_id: string | null;
+    moderation_status: string;
+    requirement_id: string | null;
+  };
+  Insert: ExistingReviews["Insert"] & {
+    enquiry_id?: string | null;
+    material_order_id?: string | null;
+    moderation_status?: string;
+    requirement_id?: string | null;
+  };
+  Update: ExistingReviews["Update"] & {
+    enquiry_id?: string | null;
+    material_order_id?: string | null;
+    moderation_status?: string;
+    requirement_id?: string | null;
+  };
+};
+
 type ExistingVendors = Database["public"]["Tables"]["vendors"];
 type CompatibleVendors = Omit<ExistingVendors, "Row" | "Insert" | "Update"> & {
   Row: ExistingVendors["Row"] & { city: string };
@@ -140,11 +211,24 @@ type CompatibleVendors = Omit<ExistingVendors, "Row" | "Insert" | "Update"> & {
 };
 
 type CompatibleDatabase = Omit<Database, "public"> & {
-  public: Omit<Database["public"], "Tables"> & {
-    Tables: Omit<Database["public"]["Tables"], "vendors"> & {
+  public: Omit<Database["public"], "Tables" | "Functions"> & {
+    Tables: Omit<Database["public"]["Tables"], "vendors" | "reviews"> & {
       classified_listings: ClassifiedListing;
       requirement_matches: RequirementMatch;
+      review_reports: ReviewReport;
+      reviews: CompatibleReviews;
       vendors: CompatibleVendors;
+    };
+    Functions: Database["public"]["Functions"] & {
+      search_vendors_by_capability: {
+        Args: {
+          capability_query?: string | null;
+          filter_category?: string | null;
+          filter_zone?: string | null;
+          min_machine_qty?: number | null;
+        };
+        Returns: ExistingVendors["Row"][];
+      };
     };
   };
 };

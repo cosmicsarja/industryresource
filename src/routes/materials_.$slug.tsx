@@ -1,7 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { SpecPlate } from "@/components/spec-plate";
+import { MaterialCard, type MaterialCardData } from "@/components/marketplace/material-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,13 +33,29 @@ import {
   MapPin,
   CheckCircle2,
   Loader2,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 
+const SITE_URL = "https://www.industryresource.in";
+
 export const Route = createFileRoute("/materials_/$slug")({
-  head: () => ({
-    meta: [{ title: "Material for Sale | IndustryResource" }],
-  }),
+  head: ({ params }) => {
+    const readable = params.slug
+      .split("-")
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+    const canonical = `${SITE_URL}/materials/${params.slug}`;
+    return {
+      meta: [
+        { title: `${readable} — Material for Sale | IndustryResource` },
+        { property: "og:url", content: canonical },
+        { property: "og:title", content: `${readable} | IndustryResource` },
+      ],
+      links: [{ rel: "canonical", href: canonical }],
+    };
+  },
   component: MaterialDetail,
 });
 
@@ -258,7 +278,7 @@ function BuyMaterialModal({
               <Button
                 type="submit"
                 disabled={step === "processing"}
-                className="flex-1 bg-gradient-to-r from-primary to-accent text-white"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {step === "processing" ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing…</>
@@ -268,8 +288,9 @@ function BuyMaterialModal({
               </Button>
             </div>
 
-            <p className="text-center text-xs text-muted-foreground">
-              🔒 Secured by Razorpay · UPI, Cards, Net Banking accepted
+            <p className="flex items-center justify-center gap-1.5 text-center text-[13px] text-muted-text">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Secured by Razorpay · UPI, cards, net banking accepted
             </p>
           </form>
         )}
@@ -293,7 +314,26 @@ function MaterialDetail() {
 
   useEffect(() => {
     if (m?.id) supabase.rpc("increment_material_view", { material_uuid: m.id });
-  }, [m?.id]);
+    if (m?.title) document.title = `${m.title} — Material for Sale | IndustryResource`;
+  }, [m?.id, m?.title]);
+
+  const { data: related = [] } = useQuery({
+    enabled: !!m?.id,
+    queryKey: ["related-materials", m?.id, m?.category_id],
+    queryFn: async () => {
+      let qb = supabase
+        .from("material_listings")
+        .select(
+          "id,slug,title,material_type,grade_or_spec,unit,price_per_unit,stock_quantity,is_in_stock,allow_online_payment,min_order_quantity,zone",
+        )
+        .eq("is_active", true)
+        .neq("id", m!.id)
+        .limit(3);
+      if (m?.category_id) qb = qb.eq("category_id", m.category_id);
+      const { data } = await qb;
+      return (data ?? []) as unknown as MaterialCardData[];
+    },
+  });
 
   useEffect(() => {
     if (m?.min_order_quantity) setQty(Number(m.min_order_quantity));
@@ -362,23 +402,61 @@ function MaterialDetail() {
 
   const isBuyable = m.allow_online_payment && pricePerUnit > 0 && m.is_in_stock;
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <div className="container mx-auto px-4 py-8">
-        <Link to="/materials" className="text-sm text-muted-foreground hover:text-primary">
-          ← Back to materials
-        </Link>
+  const specRows = [
+    m.material_type ? { label: "Material type", value: m.material_type } : null,
+    m.grade_or_spec ? { label: "Grade / spec", value: m.grade_or_spec } : null,
+    { label: "Unit", value: unit },
+    m.min_order_quantity ? { label: "Min order", value: `${m.min_order_quantity} ${unit}` } : null,
+    ...Object.entries(specs)
+      .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== "")
+      .map(([k, v]) => ({
+        label: k.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()),
+        value: String(v),
+      })),
+  ].filter(Boolean) as { label: string; value: string }[];
+  const waMsg = `Hi${vendor?.business_name ? ` ${String(vendor.business_name)}` : ""}, I'm interested in "${m.title}" on IndustryResource (${SITE_URL}/materials/${m.slug}).`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: m.title,
+    url: `${SITE_URL}/materials/${m.slug}`,
+    ...(m.description ? { description: m.description } : {}),
+    ...(primary ? { image: primary } : {}),
+    ...(pricePerUnit > 0
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: pricePerUnit,
+            availability: m.is_in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          },
+        }
+      : {}),
+  };
 
-        <div className="mt-4 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+  return (
+    <div className="flex min-h-screen flex-col bg-page">
+      <Navbar />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
+      <div className="ir-container flex-1 py-6 pb-36 md:pb-12">
+        <Breadcrumbs
+          items={[
+            { label: "Home", to: "/" },
+            { label: "Materials", to: "/materials" },
+            { label: m.title },
+          ]}
+        />
+
+        <div className="mt-4 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           {/* Photos */}
           <div className="space-y-3">
-            <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted shadow-sm">
+            <div className="aspect-[4/3] overflow-hidden rounded-[6px] border border-border bg-muted">
               {primary ? (
                 <img src={primary} alt={m.title} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
-                  <Package className="h-24 w-24" />
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-text">
+                  <Package className="h-16 w-16" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="text-sm font-medium">{m.material_type || "Material / spare"}</span>
                 </div>
               )}
             </div>
@@ -469,7 +547,7 @@ function MaterialDetail() {
                   {isBuyable && (
                     <Button
                       onClick={() => setBuyOpen(true)}
-                      className="flex-1 bg-gradient-to-r from-primary to-accent text-white shadow-lg hover:opacity-90 transition-all"
+                      className="flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
                       size="lg"
                     >
                       <ShoppingCart className="mr-2 h-4 w-4" /> Buy Now
@@ -497,24 +575,8 @@ function MaterialDetail() {
             </Card>
 
             {/* Specs */}
-            {Object.keys(specs).length > 0 && (
-              <Card>
-                <CardContent className="p-4">
-                  <h3 className="mb-3 font-display font-bold">Specifications</h3>
-                  <table className="w-full text-sm">
-                    <tbody>
-                      {Object.entries(specs).map(([k, v]) => (
-                        <tr key={k} className="border-b border-border/50 last:border-0">
-                          <td className="py-1.5 pr-4 text-muted-foreground capitalize">
-                            {k.replace(/_/g, " ")}
-                          </td>
-                          <td className="py-1.5 font-medium">{String(v)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </CardContent>
-              </Card>
+            {specRows.length > 0 && (
+              <SpecPlate rows={specRows} caption="Material specifications" maxRows={20} />
             )}
 
             {m.description && (
@@ -551,7 +613,9 @@ function MaterialDetail() {
                     <WhatsAppButton
                       phone={String(vendor.whatsapp || vendor.phone || "")}
                       vendorId={String(vendor.id)}
-                      message={`Hi, I'm interested in: ${m.title}`}
+                      vendorName={String(vendor.business_name)}
+                      message={waMsg}
+                      size="touch"
                     />
                     {Boolean(vendor.phone) && (
                       <Button asChild variant="outline" size="sm">
@@ -587,15 +651,55 @@ function MaterialDetail() {
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                   />
-                  <Button type="submit" disabled={enquire.isPending} className="w-full">
-                    {enquire.isPending ? "Sending…" : "Send Enquiry"}
+                  <Button type="submit" disabled={enquire.isPending} size="touch" className="w-full">
+                    {enquire.isPending ? "Sending…" : "Send enquiry"}
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </div>
         </div>
+
+        {/* Related materials */}
+        {related.length > 0 && (
+          <section className="mt-10 border-t border-border pt-8">
+            <h2 className="mb-4 font-display text-[22px] font-bold text-primary">Related materials</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((rm) => (
+                <MaterialCard key={rm.id} m={rm} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
+
+      {/* Sticky mobile WhatsApp + Call bar */}
+      {vendor && (
+        <div
+          className="fixed inset-x-0 z-30 border-t border-border bg-surface px-4 py-2.5 ir-overlay-shadow md:hidden"
+          style={{ bottom: "calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px))" }}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            <WhatsAppButton
+              phone={String(vendor.whatsapp || vendor.phone || "")}
+              vendorId={String(vendor.id)}
+              vendorName={String(vendor.business_name)}
+              message={waMsg}
+              label="WhatsApp"
+              size="touch"
+              className="w-full"
+            />
+            {Boolean(vendor.phone) && (
+              <Button asChild variant="outline" size="touch" className="w-full">
+                <a href={`tel:${vendor.phone}`}>
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Call
+                </a>
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Buy Material Modal */}
       {vendor && m && (

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Tool room technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Vernier caliper horizontal -->
+  <rect x="52" y="82" width="376" height="28" rx="2" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <!-- Scale ticks -->
+  <g stroke="#0E3A66" stroke-width="1.5">
+    <path d="M100 82v10M116 82v7M132 82v10M148 82v7M164 82v10M180 82v7M196 82v10M212 82v7M228 82v10M244 82v7M260 82v10M276 82v7M292 82v10M308 82v7M324 82v10M340 82v7M356 82v10M372 82v7M388 82v10M404 82v7"/>
+  </g>
+  <!-- Fixed jaw -->
+  <path d="M52 110h28v76l-28-24z" fill="#0E3A66"/>
+  <path d="M52 82h20V56L52 68z" fill="#0E3A66"/>
+  <!-- Sliding jaw -->
+  <rect x="148" y="76" width="54" height="40" rx="2" fill="#52606D" stroke="#0E3A66" stroke-width="2.5"/>
+  <path d="M148 110h24v76l-24-24z" fill="#0E3A66"/>
+  <!-- Highlight measured gap -->
+  <line x1="80" y1="158" x2="148" y2="158" stroke="#B4500A" stroke-width="3"/>
+  <circle cx="80" cy="158" r="3" fill="#B4500A"/>
+  <circle cx="148" cy="158" r="3" fill="#B4500A"/>
+  <!-- Die block / end mill on lower right -->
+  <rect x="262" y="164" width="136" height="82" rx="3" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <circle cx="300" cy="205" r="18" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2.5"/>
+  <circle cx="360" cy="205" r="18" fill="#0E3A66"/>
+  <circle cx="360" cy="205" r="7" fill="#B4500A"/>
+</svg>

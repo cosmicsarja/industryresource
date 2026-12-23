@@ -4,24 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 backdrop-blur-sm",
+  "inline-flex items-center gap-1 rounded-[4px] border px-2 py-0.5 text-[13px] font-medium leading-tight transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1",
   {
     variants: {
       variant: {
-        default:
-          "border border-primary/30 bg-primary/15 text-primary shadow-[0_0_10px_rgba(27,58,107,0.25)]",
-        secondary:
-          "border border-white/20 bg-white/10 text-foreground",
-        destructive:
-          "border border-destructive/30 bg-destructive/15 text-destructive shadow-[0_0_10px_rgba(220,38,38,0.2)]",
-        outline:
-          "border border-white/20 bg-white/8 text-foreground",
-        success:
-          "border border-success/35 bg-success/15 text-success shadow-[0_0_12px_rgba(16,185,129,0.3)]",
-        warning:
-          "border border-warning/35 bg-warning/15 text-warning",
-        accent:
-          "border border-accent/35 bg-accent/15 text-accent shadow-[0_0_12px_rgba(249,115,22,0.3)]",
+        default: "border-primary/25 bg-primary/10 text-primary",
+        secondary: "border-border bg-secondary text-ink",
+        destructive: "border-danger/30 bg-danger-bg text-danger",
+        outline: "border-border bg-surface text-muted-text",
+        success: "border-success/25 bg-success-bg text-success",
+        warning: "border-premium/25 bg-premium-bg text-premium",
+        premium: "border-premium/25 bg-premium-bg text-premium",
+        accent: "border-action/25 bg-action/10 text-action",
       },
     },
     defaultVariants: {

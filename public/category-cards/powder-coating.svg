@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Powder coating technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Overhead conveyor rail -->
+  <rect x="0" y="34" width="480" height="14" fill="#0B2440"/>
+  <!-- Hooks -->
+  <path d="M126 48v34M226 48v34" stroke="#52606D" stroke-width="3"/>
+  <!-- Suspended steel panels (one coated navy, one raw -> amber coated edge) -->
+  <rect x="86" y="82" width="80" height="146" rx="4" fill="#0E3A66"/>
+  <rect x="104" y="106" width="44" height="14" rx="2" fill="#EBF0F5"/>
+  <rect x="186" y="82" width="80" height="146" rx="4" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <rect x="186" y="82" width="80" height="146" rx="4" fill="#B4500A" opacity="0.16"/>
+  <rect x="204" y="106" width="44" height="14" rx="2" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2"/>
+  <!-- Spray gun fan cone -->
+  <polygon points="342,150 266,94 266,206" fill="#B4500A" opacity="0.22"/>
+  <g stroke="#B4500A" stroke-width="2" stroke-dasharray="4 4">
+    <line x1="342" y1="150" x2="270" y2="112"/>
+    <line x1="342" y1="150" x2="270" y2="150"/>
+    <line x1="342" y1="150" x2="270" y2="188"/>
+  </g>
+  <!-- Spray gun body -->
+  <rect x="342" y="138" width="18" height="24" rx="2" fill="#52606D" stroke="#0E3A66" stroke-width="2"/>
+  <rect x="360" y="132" width="76" height="32" rx="4" fill="#0E3A66"/>
+  <path d="M402 164v58h24v-58z" fill="#0B2440"/>
+  <circle cx="384" cy="116" r="16" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <path d="M376 116h16" stroke="#B4500A" stroke-width="3"/>
+  <!-- Ground line -->
+  <line x1="40" y1="262" x2="440" y2="262" stroke="#7C8894" stroke-width="2"/>
+</svg>

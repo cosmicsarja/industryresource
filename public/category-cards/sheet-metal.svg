@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Sheet metal technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Flat sheet with bend lines -->
+  <rect x="64" y="88" width="164" height="128" rx="2" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <line x1="112" y1="88" x2="112" y2="216" stroke="#B4500A" stroke-width="2" stroke-dasharray="6 4"/>
+  <line x1="180" y1="88" x2="180" y2="216" stroke="#B4500A" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- Laser cut slots & holes -->
+  <rect x="130" y="114" width="32" height="10" rx="5" fill="#0E3A66"/>
+  <rect x="130" y="138" width="32" height="10" rx="5" fill="#0E3A66"/>
+  <circle cx="88" cy="116" r="7" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2"/>
+  <circle cx="88" cy="188" r="7" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2"/>
+  <circle cx="204" cy="116" r="7" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2"/>
+  <circle cx="204" cy="188" r="7" fill="#EBF0F5" stroke="#0E3A66" stroke-width="2"/>
+  <!-- Arrow from flat to bent -->
+  <path d="M242 152h34m-8-8l8 8-8 8" fill="none" stroke="#B4500A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bent isometric U-bracket -->
+  <polygon points="294,104 398,64 426,78 322,118" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="294,104 322,118 322,226 294,212" fill="#0E3A66" stroke="#0E3A66" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="322,118 426,78 426,186 322,226" fill="#D5DCE3" stroke="#0E3A66" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="322,226 426,186 446,198 342,238" fill="#52606D" stroke="#0E3A66" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Cutouts on bent face -->
+  <ellipse cx="374" cy="148" rx="18" ry="12" transform="rotate(-21 374 148)" fill="#0E3A66"/>
+</svg>

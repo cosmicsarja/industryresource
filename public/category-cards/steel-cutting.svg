@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="Steel cutting technical illustration">
+  <rect width="480" height="300" fill="#EBF0F5"/>
+  <g stroke="#D5DCE3" stroke-width="1">
+    <path d="M0 60h480M0 120h480M0 180h480M0 240h480M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300M420 0v300"/>
+  </g>
+  <!-- Steel plate resting on slats -->
+  <rect x="52" y="218" width="376" height="22" fill="#0B2440"/>
+  <g fill="#52606D">
+    <rect x="80" y="204" width="10" height="14"/>
+    <rect x="140" y="204" width="10" height="14"/>
+    <rect x="200" y="204" width="10" height="14"/>
+    <rect x="260" y="204" width="10" height="14"/>
+    <rect x="320" y="204" width="10" height="14"/>
+    <rect x="380" y="204" width="10" height="14"/>
+  </g>
+  <rect x="64" y="182" width="352" height="22" rx="2" fill="#FFFFFF" stroke="#0E3A66" stroke-width="3"/>
+  <!-- Cut kerf notch -->
+  <rect x="234" y="180" width="12" height="26" fill="#EBF0F5"/>
+  <!-- Laser / plasma cutting head -->
+  <rect x="196" y="0" width="88" height="62" fill="#0E3A66"/>
+  <rect x="214" y="62" width="52" height="30" fill="#52606D" stroke="#0E3A66" stroke-width="2.5"/>
+  <polygon points="222,92 258,92 246,128 234,128" fill="#0E3A66"/>
+  <!-- Focused cutting beam -->
+  <line x1="240" y1="128" x2="240" y2="206" stroke="#B4500A" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="240" cy="182" r="9" fill="#B4500A"/>
+  <!-- Clean spark marks -->
+  <g stroke="#B4500A" stroke-width="2.5" stroke-linecap="round">
+    <line x1="224" y1="176" x2="210" y2="162"/>
+    <line x1="256" y1="176" x2="270" y2="162"/>
+    <line x1="240" y1="218" x2="228" y2="236"/>
+    <line x1="240" y1="218" x2="252" y2="236"/>
+  </g>
+  <!-- Thickness callout -->
+  <g stroke="#0E3A66" stroke-width="1.5">
+    <line x1="94" y1="182" x2="94" y2="204"/>
+    <line x1="84" y1="182" x2="104" y2="182"/>
+    <line x1="84" y1="204" x2="104" y2="204"/>
+  </g>
+</svg>

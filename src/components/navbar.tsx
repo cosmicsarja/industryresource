@@ -1,9 +1,26 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useLocation } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  Search,
+  Menu,
+  X,
+  Home,
+  FilePlus2,
+  ClipboardList,
+  User,
+  MapPin,
+  ChevronDown,
+  Factory,
+  Cog,
+  Layers,
+  Tag,
+  LogOut,
+  LayoutDashboard,
+  ShoppingBag,
+  Globe,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLanguage } from "@/lib/i18n";
-import { useAuth } from "@/lib/use-auth";
-import { Factory, Menu, X, ShoppingCart, Hammer, Layers, Plus } from "lucide-react";
-import { useState, useEffect } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,293 +29,565 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useLanguage, type Lang } from "@/lib/i18n";
+import { useAuth } from "@/lib/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { CITIES, CITY_ZONES } from "@/lib/marketplace";
+import { SmartSearchInput, saveRecentSearch } from "@/components/smart-search-bar";
+import { cn } from "@/lib/utils";
+
+const LANG_OPTIONS: { code: Lang; short: string; label: string }[] = [
+  { code: "en", short: "EN", label: "English" },
+  { code: "kn", short: "KN", label: "ಕನ್ನಡ" },
+  { code: "hi", short: "HI", label: "हिंदी" },
+  { code: "mr", short: "MR", label: "मराठी" },
+];
 
 export function Navbar() {
   const { t, lang, setLang } = useLanguage();
   const { isAuthenticated, signOut, hasRole } = useAuth();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
 
-  // Intensify blur once user scrolls past hero
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [city, setCity] = useState<string>(CITIES[0] ?? "Belagavi");
+  const [keyword, setKeyword] = useState("");
+  const [categorySlug, setCategorySlug] = useState("all");
+  const [zone, setZone] = useState("all");
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("categories")
+        .select("id,name,name_kn,slug,icon")
+        .eq("is_active", true)
+        .order("sort_order");
+      return data ?? [];
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const zones = CITY_ZONES[city] ?? [];
+  const currentLang = LANG_OPTIONS.find((l) => l.code === lang) ?? LANG_OPTIONS[0];
+
+  const handleSearch = (e?: React.FormEvent, explicitKeyword?: string) => {
+    e?.preventDefault();
+    const term = (explicitKeyword ?? keyword).trim();
+    if (term) saveRecentSearch(term);
+    const search: Record<string, string> = {};
+    if (term) search.q = term;
+    if (categorySlug && categorySlug !== "all") search.category = categorySlug;
+    if (zone && zone !== "all") search.zone = zone;
+    navigate({ to: "/browse", search: search as never });
+    setMobileMenuOpen(false);
+  };
+
+  const navItems = [
+    { to: "/browse", label: "Workshops", icon: Factory },
+    { to: "/machines", label: "Machines", icon: Cog },
+    { to: "/materials", label: "Materials", icon: Layers },
+    { to: "/listings", label: "Classifieds", icon: Tag },
+    { to: "/requirements", label: t("requirements"), icon: ClipboardList },
+  ] as const;
+
+  const isActive = (path: string) =>
+    path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full h-16 border-b border-white/10 glass-panel transition-all duration-300 ${
-        scrolled ? "navbar-scrolled" : ""
-      }`}
-    >
-      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
-        {/* Logo */}
-        <Link to="/" className="flex shrink-0 items-center gap-2">
-          <img src="/logo.png" alt="IndustryResource" className="h-10 w-auto" />
-          <div className="font-display text-lg font-bold leading-none">
-            <span className="text-primary">Industry</span>
-            <span className="text-accent">Resource</span>
-          </div>
-        </Link>
-
-        {/* Desktop nav */}
-        <nav className="hidden items-center gap-1 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/browse">{t("browse")}</Link>
-          </Button>
-
-          {/* Buy dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1.5">
-                <ShoppingCart className="h-3.5 w-3.5" /> Buy
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-52">
-              <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Buy from Marketplace
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate({ to: "/machines" })} className="gap-2">
-                <Hammer className="h-4 w-4 text-primary" /> Machines for Sale
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate({ to: "/materials" })} className="gap-2">
-                <Layers className="h-4 w-4 text-primary" /> Materials &amp; Spares
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate({ to: "/listings" })} className="gap-2">
-                📋 Browse Classifieds
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Sell dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="gap-1.5">
-                <Plus className="h-3.5 w-3.5" /> Sell
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-52">
-              <DropdownMenuLabel className="text-xs text-muted-foreground">
-                List &amp; Sell
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate({ to: "/machines/new" })} className="gap-2">
-                <Hammer className="h-4 w-4 text-amber-400" /> Sell a Machine
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate({ to: "/materials/new" })} className="gap-2">
-                <Layers className="h-4 w-4 text-amber-400" /> Sell Material / Spares
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate({ to: "/listings/new" })} className="gap-2">
-                📋 Post a Classified
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate({ to: "/register-vendor" })} className="gap-2">
-                🏭 {t("listBusiness")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/requirements">{t("requirements")}</Link>
-          </Button>
-        </nav>
-
-        {/* Desktop right section */}
-        <div className="hidden items-center gap-2 md:flex">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className="glass-btn rounded-lg border border-white/20 px-2.5 py-1 text-xs font-semibold uppercase text-foreground transition hover:border-white/30"
-                aria-label="Toggle language"
-              >
-                {lang === "en" ? "EN" : lang === "kn" ? "ಕನ್ನಡ" : lang === "hi" ? "हिंदी" : "मराठी"}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setLang("en")}>English (EN)</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLang("kn")}>ಕನ್ನಡ (KN)</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLang("hi")}>हिंदी (HI)</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLang("mr")}>मराठी (MR)</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {isAuthenticated ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="outline">Account</Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                {hasRole("vendor") && (
-                  <>
-                    <DropdownMenuLabel className="text-xs text-muted-foreground">Vendor</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
-                      🏭 Vendor Dashboard
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate({ to: "/listings/new" })}>
-                      📋 Post a Listing
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                )}
-                <DropdownMenuLabel className="text-xs text-muted-foreground">Buyer</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => navigate({ to: "/customer-dashboard" })}>
-                  🛒 My Orders &amp; Dashboard
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate({ to: "/post-requirement" })}>
-                  {t("postRequirement")}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={async () => {
-                    await signOut();
-                    navigate({ to: "/" });
-                  }}
-                >
-                  {t("logout")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button asChild size="sm">
-              <Link to="/auth">{t("login")}</Link>
-            </Button>
-          )}
-        </div>
-
-        {/* Mobile hamburger */}
-        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
-      </div>
-
-      {/* Mobile menu */}
-      {open && (
-        <div className="border-t border-white/10 glass-panel rounded-b-2xl md:hidden">
-          <div className="container mx-auto flex flex-col gap-1 px-4 py-3">
-            <Link
-              to="/browse"
-              onClick={() => setOpen(false)}
-              className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              {t("browse")}
-            </Link>
-
-            <div className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Buy
-            </div>
-            <Link
-              to="/machines"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              <Hammer className="h-4 w-4 text-primary" /> Machines for Sale
-            </Link>
-            <Link
-              to="/materials"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              <Layers className="h-4 w-4 text-primary" /> Materials &amp; Spares
-            </Link>
-            <Link
-              to="/listings"
-              onClick={() => setOpen(false)}
-              className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              📋 Classifieds
-            </Link>
-
-            <div className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Sell
-            </div>
-            <Link
-              to="/machines/new"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              <Hammer className="h-4 w-4 text-amber-400" /> Sell a Machine
-            </Link>
-            <Link
-              to="/materials/new"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              <Layers className="h-4 w-4 text-amber-400" /> Sell Material
-            </Link>
-            <Link
-              to="/register-vendor"
-              onClick={() => setOpen(false)}
-              className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              🏭 {t("listBusiness")}
-            </Link>
-            <Link
-              to="/requirements"
-              onClick={() => setOpen(false)}
-              className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-            >
-              {t("requirements")}
-            </Link>
-
-            {isAuthenticated && (
-              <Link
-                to="/customer-dashboard"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-              >
-                <ShoppingCart className="h-4 w-4" /> My Orders &amp; Dashboard
-              </Link>
-            )}
-            {isAuthenticated && hasRole("vendor") && (
-              <Link
-                to="/dashboard"
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-foreground hover:bg-white/10 transition-colors"
-              >
-                🏭 Vendor Dashboard
-              </Link>
-            )}
-
-            <div className="flex items-center gap-2 pt-2">
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-[4px] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        Skip to main content
+      </a>
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-primary text-primary-foreground">
+        {/* ─── DESKTOP UTILITY ROW ────────────────────────────────────────── */}
+        <div className="hidden border-b border-white/15 bg-primary-hover md:block">
+          <div className="ir-container flex h-9 items-center justify-between gap-4 text-[13px] text-footer-foreground">
+            <div className="flex items-center gap-4">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="glass-btn rounded-lg border border-white/20 px-3 py-1.5 text-xs font-semibold uppercase text-foreground">
-                    {lang === "en" ? "EN" : lang === "kn" ? "ಕನ್ನಡ" : lang === "hi" ? "हिंदी" : "मराठी"}
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 font-medium text-primary-foreground hover:text-white cursor-pointer"
+                    aria-label="Select city"
+                  >
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{city}</span>
+                    <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
-                  <DropdownMenuItem onClick={() => setLang("en")}>English (EN)</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLang("kn")}>ಕನ್ನಡ (KN)</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLang("hi")}>हिंदी (HI)</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLang("mr")}>मराठी (MR)</DropdownMenuItem>
+                <DropdownMenuContent align="start" className="w-44">
+                  <DropdownMenuLabel className="text-[13px] text-muted-text">Industrial city</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {CITIES.map((c) => (
+                    <DropdownMenuItem
+                      key={c}
+                      onClick={() => {
+                        setCity(c);
+                        setZone("all");
+                      }}
+                    >
+                      {c}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <div className="px-2.5 py-1.5 text-[13px] text-muted-text">More cities coming soon</div>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <span className="text-white/30" aria-hidden="true">|</span>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 font-medium text-primary-foreground hover:text-white cursor-pointer"
+                    aria-label="Select language"
+                  >
+                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{currentLang.label}</span>
+                    <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-40">
+                  {LANG_OPTIONS.map((opt) => (
+                    <DropdownMenuItem key={opt.code} onClick={() => setLang(opt.code)}>
+                      <span className={cn(lang === opt.code && "font-semibold text-primary")}>
+                        {opt.label} ({opt.short})
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            <div className="flex items-center gap-5">
+              <Link
+                to="/register-vendor"
+                className="font-medium text-primary-foreground hover:underline"
+              >
+                {t("listBusiness")}
+              </Link>
+
+              <span className="text-white/30" aria-hidden="true">|</span>
+
               {isAuthenticated ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={async () => {
-                    await signOut();
-                    setOpen(false);
-                    navigate({ to: "/" });
-                  }}
-                >
-                  {t("logout")}
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1.5 font-medium text-primary-foreground hover:underline cursor-pointer"
+                    >
+                      <User className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Account</span>
+                      <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    {hasRole("vendor") && (
+                      <>
+                        <DropdownMenuLabel className="text-[13px] text-muted-text">Supplier</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => navigate({ to: "/dashboard" })}>
+                          <LayoutDashboard className="h-4 w-4 text-primary" aria-hidden="true" />
+                          Vendor dashboard
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate({ to: "/machines/new" })}>
+                          <Cog className="h-4 w-4 text-primary" aria-hidden="true" />
+                          Sell a machine
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate({ to: "/materials/new" })}>
+                          <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
+                          Sell material / spares
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate({ to: "/listings/new" })}>
+                          <Tag className="h-4 w-4 text-primary" aria-hidden="true" />
+                          Post a classified
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
+                    <DropdownMenuLabel className="text-[13px] text-muted-text">Buyer</DropdownMenuLabel>
+                    <DropdownMenuItem onClick={() => navigate({ to: "/customer-dashboard" })}>
+                      <ShoppingBag className="h-4 w-4 text-primary" aria-hidden="true" />
+                      My orders &amp; saved
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate({ to: "/post-requirement" })}>
+                      <FilePlus2 className="h-4 w-4 text-action" aria-hidden="true" />
+                      {t("postRequirement")}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={async () => {
+                        await signOut();
+                        navigate({ to: "/" });
+                      }}
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      {t("logout")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
-                <Button asChild size="sm">
-                  <Link to="/auth" onClick={() => setOpen(false)}>
-                    {t("login")}
-                  </Link>
-                </Button>
+                <Link to="/auth" className="font-semibold text-primary-foreground hover:underline">
+                  {t("login")}
+                </Link>
               )}
             </div>
           </div>
         </div>
-      )}
-    </header>
+
+        {/* ─── DESKTOP MAIN ROW ───────────────────────────────────────────── */}
+        <div className="hidden md:block">
+          <div className="ir-container flex h-16 items-center gap-3 lg:gap-4">
+            <Link to="/" className="flex shrink-0 items-center gap-2 text-primary-foreground lg:gap-2.5">
+              <img
+                src="/logo-96.png"
+                alt="IndustryResource"
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-[4px] bg-surface object-contain p-0.5"
+              />
+              <span className="font-display text-lg font-bold leading-none tracking-tight text-primary-foreground lg:text-xl">
+                IndustryResource
+              </span>
+            </Link>
+
+            <form
+              onSubmit={handleSearch}
+              className="relative flex min-w-0 flex-1 items-stretch rounded-[4px] border border-primary-hover bg-surface text-ink"
+              role="search"
+              aria-label="Search workshops"
+            >
+              <label htmlFor="hdr-cat" className="sr-only">
+                Category
+              </label>
+              <select
+                id="hdr-cat"
+                value={categorySlug}
+                onChange={(e) => setCategorySlug(e.target.value)}
+                className="hidden w-36 shrink-0 rounded-l-[4px] border-r border-border bg-page px-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:block xl:w-44 xl:px-3"
+              >
+                <option value="all">{t("allCategories")}</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {lang === "kn" && c.name_kn ? c.name_kn : c.name}
+                  </option>
+                ))}
+              </select>
+
+              <SmartSearchInput
+                id="hdr-q"
+                value={keyword}
+                onChange={setKeyword}
+                onSubmitKeyword={(term) => handleSearch(undefined, term)}
+                categories={categories}
+                zones={zones}
+                placeholder={t("searchPlaceholder")}
+                ariaLabel="Search workshops, machines or zones"
+                inputClassName="h-10 rounded-l-[4px] lg:rounded-none text-sm focus:ring-2 focus:ring-inset focus:ring-primary"
+                showShortcutHint
+                enableGlobalSlash
+              />
+
+              <label htmlFor="hdr-zone" className="sr-only">
+                Zone
+              </label>
+              <select
+                id="hdr-zone"
+                value={zone}
+                onChange={(e) => setZone(e.target.value)}
+                className="hidden w-36 shrink-0 border-l border-border bg-page px-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary xl:block xl:w-40 xl:px-3"
+              >
+                <option value="all">{t("allZones")}</option>
+                {zones
+                  .filter((z) => z !== "Other")
+                  .map((z) => (
+                    <option key={z} value={z}>
+                      {z}
+                    </option>
+                  ))}
+              </select>
+
+              <button
+                type="submit"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-r-[3px] border-l border-primary-hover bg-primary-hover px-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-footer active:translate-y-px cursor-pointer lg:px-4"
+                aria-label="Search"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden lg:inline">Search</span>
+              </button>
+            </form>
+
+            <Button asChild variant="action" size="touch" className="shrink-0 whitespace-nowrap">
+              <Link to="/post-requirement">Post requirement</Link>
+            </Button>
+          </div>
+        </div>
+
+        {/* ─── DESKTOP NAV ROW ────────────────────────────────────────────── */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden border-t border-white/15 bg-surface text-ink md:block"
+        >
+          <div className="ir-container flex h-11 items-center gap-0.5 lg:gap-1">
+            {navItems.map((item) => {
+              const active = isActive(item.to);
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={cn(
+                    "inline-flex h-11 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold transition-colors lg:px-3.5",
+                    active
+                      ? "border-primary text-primary"
+                      : "border-transparent text-ink hover:border-border hover:text-primary",
+                  )}
+                >
+                  <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+
+            <div className="ml-auto hidden items-center gap-4 whitespace-nowrap text-[13px] lg:flex">
+              <Link to="/machines/new" className="font-medium text-link hover:underline">
+                Sell a machine
+              </Link>
+              <Link to="/materials/new" className="font-medium text-link hover:underline">
+                Sell material
+              </Link>
+            </div>
+          </div>
+        </nav>
+
+        {/* ─── MOBILE HEADER ──────────────────────────────────────────────── */}
+        <div className="md:hidden">
+          <div className="flex h-14 items-center justify-between gap-2 px-4">
+            <Link to="/" className="flex items-center gap-2 text-primary-foreground">
+              <img
+                src="/logo-96.png"
+                alt="IndustryResource"
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-[4px] bg-surface object-contain p-0.5"
+              />
+              <span className="font-display text-lg font-bold leading-none text-primary-foreground">
+                IndustryResource
+              </span>
+            </Link>
+
+            <div className="flex items-center gap-1.5">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-[40px] items-center rounded-[4px] border border-white/25 bg-primary-hover px-2.5 text-[13px] font-semibold text-primary-foreground"
+                    aria-label="Select language"
+                  >
+                    {currentLang.short}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-40">
+                  {LANG_OPTIONS.map((opt) => (
+                    <DropdownMenuItem key={opt.code} onClick={() => setLang(opt.code)}>
+                      {opt.label} ({opt.short})
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                className="grid h-11 w-11 place-items-center rounded-[4px] text-primary-foreground hover:bg-primary-hover"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </button>
+            </div>
+          </div>
+
+          <form onSubmit={handleSearch} className="px-4 pb-3" role="search" aria-label="Search workshops">
+            <div className="flex rounded-[4px] border border-primary-hover bg-surface text-ink">
+              <SmartSearchInput
+                value={keyword}
+                onChange={setKeyword}
+                onSubmitKeyword={(term) => handleSearch(undefined, term)}
+                onPickSuggestion={() => setMobileMenuOpen(false)}
+                categories={categories}
+                zones={zones}
+                placeholder={t("searchPlaceholder")}
+                ariaLabel="Search workshops, machines or zones"
+                inputClassName="min-h-[44px] rounded-l-[4px] text-base"
+              />
+              <button
+                type="submit"
+                className="grid min-h-[44px] w-12 shrink-0 place-items-center rounded-r-[3px] border-l border-primary-hover bg-primary-hover text-primary-foreground transition-colors hover:bg-footer active:translate-y-px cursor-pointer"
+                aria-label="Search"
+              >
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+
+          {mobileMenuOpen && (
+            <div className="max-h-[calc(100vh-116px)] overflow-y-auto border-t border-border bg-surface text-ink ir-overlay-shadow">
+              <div className="flex items-center justify-between gap-3 border-b border-border bg-page px-4 py-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                  <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>{city}</span>
+                </div>
+                <Button asChild variant="action" size="touch" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to="/post-requirement">Post requirement</Link>
+                </Button>
+              </div>
+              <nav className="flex flex-col divide-y divide-border" aria-label="Mobile menu">
+                {navItems.map((item) => {
+                  const active = isActive(item.to);
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        "flex min-h-[48px] items-center gap-3 px-4 text-base font-medium hover:bg-muted",
+                        active ? "bg-page font-semibold text-primary border-l-4 border-primary pl-3" : "text-ink",
+                      )}
+                    >
+                      <item.icon className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+                <Link
+                  to="/register-vendor"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
+                >
+                  <Factory className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  <span>{t("listBusiness")}</span>
+                </Link>
+                <Link
+                  to="/machines/new"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
+                >
+                  <Cog className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sell a machine</span>
+                </Link>
+                <Link
+                  to="/materials/new"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
+                >
+                  <Layers className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Sell material / spares</span>
+                </Link>
+                {isAuthenticated ? (
+                  <>
+                    {hasRole("vendor") && (
+                      <Link
+                        to="/dashboard"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
+                      >
+                        <LayoutDashboard className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                        <span>Vendor dashboard</span>
+                      </Link>
+                    )}
+                    <Link
+                      to="/customer-dashboard"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[48px] items-center gap-3 px-4 text-base font-medium text-ink hover:bg-muted"
+                    >
+                      <ShoppingBag className="h-5 w-5 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                      <span>My orders &amp; saved</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await signOut();
+                        setMobileMenuOpen(false);
+                        navigate({ to: "/" });
+                      }}
+                      className="flex min-h-[48px] w-full items-center gap-3 px-4 text-left text-base font-medium text-danger hover:bg-danger-bg"
+                    >
+                      <LogOut className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{t("logout")}</span>
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    to="/auth"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[48px] items-center gap-3 px-4 text-base font-semibold text-primary hover:bg-muted"
+                  >
+                    <User className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t("login")}</span>
+                  </Link>
+                )}
+              </nav>
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* ─── MOBILE STICKY BOTTOM BAR ─────────────────────────────────────── */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface ir-safe-bottom md:hidden"
+      >
+        <div className="grid h-[60px] grid-cols-5">
+          {[
+            { to: "/", label: "Home", icon: Home, active: location.pathname === "/" },
+            { to: "/browse", label: "Search", icon: Search, active: location.pathname.startsWith("/browse") },
+            {
+              to: "/post-requirement",
+              label: "Post",
+              icon: FilePlus2,
+              active: location.pathname.startsWith("/post-requirement"),
+              highlight: true,
+            },
+            {
+              to: "/requirements",
+              label: "Needs",
+              icon: ClipboardList,
+              active: location.pathname.startsWith("/requirements"),
+            },
+            {
+              to: isAuthenticated ? (hasRole("vendor") ? "/dashboard" : "/customer-dashboard") : "/auth",
+              label: "Account",
+              icon: User,
+              active:
+                location.pathname.startsWith("/auth") ||
+                location.pathname.startsWith("/dashboard") ||
+                location.pathname.startsWith("/customer-dashboard"),
+            },
+          ].map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={cn(
+                "relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-[12px] font-medium transition-colors",
+                item.highlight
+                  ? item.active
+                    ? "border-action text-action font-semibold"
+                    : "border-transparent text-action font-semibold"
+                  : item.active
+                    ? "border-primary text-primary font-semibold"
+                    : "border-transparent text-muted-text",
+              )}
+            >
+              <item.icon className="h-5 w-5 shrink-0" strokeWidth={item.active || item.highlight ? 2.25 : 1.75} aria-hidden="true" />
+              <span className="truncate max-w-full leading-tight">{item.label}</span>
+            </Link>
+          ))}
+        </div>
+      </nav>
+    </>
   );
 }

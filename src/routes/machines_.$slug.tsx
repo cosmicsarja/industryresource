@@ -1,10 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { SpecPlate, machineSpecsToSpecRows } from "@/components/spec-plate";
+import { MachineCard, type MachineCardData } from "@/components/marketplace/machine-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
@@ -22,24 +27,36 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/use-auth";
 import {
   Phone,
-  Hammer,
+  Cog,
   Heart,
   ShoppingCart,
   CreditCard,
   MapPin,
   CheckCircle2,
   Loader2,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
 
+const SITE_URL = "https://www.industryresource.in";
+
 export const Route = createFileRoute("/machines_/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      {
-        title: `Machine for Sale | ${params.slug} | IndustryResource`,
-      },
-    ],
-  }),
+  head: ({ params }) => {
+    const readable = params.slug
+      .split("-")
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+    const canonical = `${SITE_URL}/machines/${params.slug}`;
+    return {
+      meta: [
+        { title: `${readable} — Machine for Sale | IndustryResource` },
+        { property: "og:url", content: canonical },
+        { property: "og:title", content: `${readable} | IndustryResource` },
+      ],
+      links: [{ rel: "canonical", href: canonical }],
+    };
+  },
   component: MachineDetail,
 });
 
@@ -261,7 +278,7 @@ function BuyMachineModal({ open, onClose, machine, vendor, userId }: BuyMachineM
               <Button
                 type="submit"
                 disabled={step === "processing"}
-                className="flex-1 bg-gradient-to-r from-primary to-accent text-white"
+                className="flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
               >
                 {step === "processing" ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing…</>
@@ -271,8 +288,9 @@ function BuyMachineModal({ open, onClose, machine, vendor, userId }: BuyMachineM
               </Button>
             </div>
 
-            <p className="text-center text-xs text-muted-foreground">
-              🔒 Secured by Razorpay · UPI, Cards, Net Banking accepted
+            <p className="flex items-center justify-center gap-1.5 text-center text-[13px] text-muted-text">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Secured by Razorpay · UPI, cards, net banking accepted
             </p>
           </form>
         )}
@@ -295,7 +313,27 @@ function MachineDetail() {
 
   useEffect(() => {
     if (m?.id) supabase.rpc("increment_machine_view", { machine_uuid: m.id });
-  }, [m?.id]);
+    if (m?.title) document.title = `${m.title} — Machine for Sale | IndustryResource`;
+  }, [m?.id, m?.title]);
+
+  const { data: related = [] } = useQuery({
+    enabled: !!m?.id,
+    queryKey: ["related-machines", m?.id, m?.category_id],
+    queryFn: async () => {
+      let qb = supabase
+        .from("machine_listings")
+        .select(
+          "id,slug,title,machine_type,brand,model,manufacture_year,condition,asking_price,price_type,quantity_available,specifications,zone",
+        )
+        .eq("is_active", true)
+        .eq("is_sold", false)
+        .neq("id", m!.id)
+        .limit(3);
+      if (m?.category_id) qb = qb.eq("category_id", m.category_id);
+      const { data } = await qb;
+      return (data ?? []) as unknown as MachineCardData[];
+    },
+  });
 
   if (isLoading)
     return (
@@ -355,23 +393,58 @@ function MachineDetail() {
     else toast.success("Saved!");
   };
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <div className="container mx-auto px-4 py-8">
-        <Link to="/machines" className="text-sm text-muted-foreground hover:text-primary">
-          ← Back to machines
-        </Link>
+  const specRows = machineSpecsToSpecRows({
+    machine_type: m.machine_type,
+    brand: m.brand,
+    model: m.model,
+    manufacture_year: m.manufacture_year,
+    quantity_available: m.quantity_available,
+    specifications: specs,
+  });
+  const waMsg = `Hi${vendor?.business_name ? ` ${String(vendor.business_name)}` : ""}, I'm interested in your machine "${m.title}" on IndustryResource (${SITE_URL}/machines/${m.slug}).`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: m.title,
+    url: `${SITE_URL}/machines/${m.slug}`,
+    ...(m.brand ? { brand: { "@type": "Brand", name: m.brand } } : {}),
+    ...(m.description ? { description: m.description } : {}),
+    ...(primary ? { image: primary } : {}),
+    ...(m.asking_price && m.price_type !== "on_request"
+      ? {
+          offers: {
+            "@type": "Offer",
+            priceCurrency: "INR",
+            price: Number(m.asking_price),
+            availability: m.is_sold ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+          },
+        }
+      : {}),
+  };
 
-        <div className="mt-4 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+  return (
+    <div className="flex min-h-screen flex-col bg-page">
+      <Navbar />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
+      <div className="ir-container flex-1 py-6 pb-36 md:pb-12">
+        <Breadcrumbs
+          items={[
+            { label: "Home", to: "/" },
+            { label: "Machines", to: "/machines" },
+            { label: m.title },
+          ]}
+        />
+
+        <div className="mt-4 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           {/* Photos */}
           <div className="space-y-3">
-            <div className="aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted shadow-sm">
+            <div className="aspect-[4/3] overflow-hidden rounded-[6px] border border-border bg-muted">
               {primary ? (
                 <img src={primary} alt={m.title} className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
-                  <Hammer className="h-24 w-24" />
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-text">
+                  <Cog className="h-16 w-16" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="text-sm font-medium">{m.machine_type || "Industrial machine"}</span>
                 </div>
               )}
             </div>
@@ -428,7 +501,7 @@ function MachineDetail() {
                 {isBuyable ? (
                   <Button
                     onClick={() => setBuyOpen(true)}
-                    className="flex-1 bg-gradient-to-r from-primary to-accent text-white shadow-lg hover:shadow-primary/25 hover:opacity-90 transition-all"
+                    className="flex-1 bg-primary text-primary-foreground hover:bg-primary-hover"
                     size="lg"
                   >
                     <ShoppingCart className="mr-2 h-5 w-5" />
@@ -449,24 +522,9 @@ function MachineDetail() {
             )}
 
             {/* Specs */}
-            <Card>
-              <CardContent className="p-4">
-                <h3 className="mb-3 font-display font-bold">Specifications</h3>
-                <table className="w-full text-sm">
-                  <tbody>
-                    {m.brand && <Row k="Brand" v={m.brand} />}
-                    {m.model && <Row k="Model" v={m.model} />}
-                    {m.manufacture_year && <Row k="Year" v={String(m.manufacture_year)} />}
-                    {m.quantity_available != null && (
-                      <Row k="Quantity Available" v={String(m.quantity_available)} />
-                    )}
-                    {Object.entries(specs).map(([k, v]) => (
-                      <Row key={k} k={k} v={String(v)} />
-                    ))}
-                  </tbody>
-                </table>
-              </CardContent>
-            </Card>
+            {specRows.length > 0 && (
+              <SpecPlate rows={specRows} caption="Machine specifications" maxRows={20} />
+            )}
 
             {/* Description */}
             {m.description && (
@@ -501,7 +559,9 @@ function MachineDetail() {
                     <WhatsAppButton
                       phone={String(vendor.whatsapp || vendor.phone || "")}
                       vendorId={String(vendor.id)}
-                      message={`Hi, I'm interested in your machine: ${m.title}`}
+                      vendorName={String(vendor.business_name)}
+                      message={waMsg}
+                      size="touch"
                     />
                     {Boolean(vendor.phone) && (
                       <Button asChild variant="outline" size="sm">
@@ -548,15 +608,55 @@ function MachineDetail() {
                     value={form.offered_price}
                     onChange={(e) => setForm({ ...form, offered_price: e.target.value })}
                   />
-                  <Button type="submit" disabled={enquire.isPending} className="w-full">
-                    {enquire.isPending ? "Sending…" : "Send Enquiry"}
+                  <Button type="submit" disabled={enquire.isPending} size="touch" className="w-full">
+                    {enquire.isPending ? "Sending…" : "Send enquiry"}
                   </Button>
                 </form>
               </CardContent>
             </Card>
           </div>
         </div>
+
+        {/* Related machines */}
+        {related.length > 0 && (
+          <section className="mt-10 border-t border-border pt-8">
+            <h2 className="mb-4 font-display text-[22px] font-bold text-primary">Related machines</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((rm) => (
+                <MachineCard key={rm.id} m={rm} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
+
+      {/* Sticky mobile WhatsApp + Call bar */}
+      {vendor && (
+        <div
+          className="fixed inset-x-0 z-30 border-t border-border bg-surface px-4 py-2.5 ir-overlay-shadow md:hidden"
+          style={{ bottom: "calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px))" }}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            <WhatsAppButton
+              phone={String(vendor.whatsapp || vendor.phone || "")}
+              vendorId={String(vendor.id)}
+              vendorName={String(vendor.business_name)}
+              message={waMsg}
+              label="WhatsApp"
+              size="touch"
+              className="w-full"
+            />
+            {Boolean(vendor.phone) && (
+              <Button asChild variant="outline" size="touch" className="w-full">
+                <a href={`tel:${vendor.phone}`}>
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Call
+                </a>
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Buy Machine Modal */}
       {vendor && m && isBuyable && (

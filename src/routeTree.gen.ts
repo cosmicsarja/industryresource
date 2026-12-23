@@ -9,57 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as RequirementsRouteImport } from './routes/requirements'
-import { Route as RegisterVendorRouteImport } from './routes/register-vendor'
-import { Route as MaterialsRouteImport } from './routes/materials'
-import { Route as MachinesRouteImport } from './routes/machines'
-import { Route as ListingsRouteImport } from './routes/listings'
-import { Route as BrowseRouteImport } from './routes/browse'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as VendorSlugRouteImport } from './routes/vendor.$slug'
-import { Route as MaterialsSlugRouteImport } from './routes/materials_.$slug'
-import { Route as MachinesSlugRouteImport } from './routes/machines_.$slug'
-import { Route as ListingsIdRouteImport } from './routes/listings_.$id'
-import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
-import { Route as AuthenticatedPostRequirementRouteImport } from './routes/_authenticated/post-requirement'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BrowseRouteImport } from './routes/browse'
+import { Route as ListingsRouteImport } from './routes/listings'
+import { Route as MachinesRouteImport } from './routes/machines'
+import { Route as MaterialsRouteImport } from './routes/materials'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as RegisterVendorRouteImport } from './routes/register-vendor'
+import { Route as RequirementsRouteImport } from './routes/requirements'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedCustomerDashboardRouteImport } from './routes/_authenticated/customer-dashboard'
-import { Route as AuthenticatedOrdersIdRouteImport } from './routes/_authenticated/orders.$id'
-import { Route as AuthenticatedMaterialsNewRouteImport } from './routes/_authenticated/materials.new'
-import { Route as AuthenticatedMachinesNewRouteImport } from './routes/_authenticated/machines.new'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedPostRequirementRouteImport } from './routes/_authenticated/post-requirement'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
+import { Route as ListingsIdRouteImport } from './routes/listings_.$id'
+import { Route as MachinesSlugRouteImport } from './routes/machines_.$slug'
+import { Route as MaterialsSlugRouteImport } from './routes/materials_.$slug'
+import { Route as VendorSlugRouteImport } from './routes/vendor.$slug'
 import { Route as AuthenticatedListingsNewRouteImport } from './routes/_authenticated/listings.new'
+import { Route as AuthenticatedMachinesNewRouteImport } from './routes/_authenticated/machines.new'
+import { Route as AuthenticatedMaterialsNewRouteImport } from './routes/_authenticated/materials.new'
+import { Route as AuthenticatedOrdersIdRouteImport } from './routes/_authenticated/orders.$id'
 import { Route as AuthenticatedOrdersMachineIdRouteImport } from './routes/_authenticated/orders.machine.$id'
 
-const RequirementsRoute = RequirementsRouteImport.update({
-  id: '/requirements',
-  path: '/requirements',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RegisterVendorRoute = RegisterVendorRouteImport.update({
-  id: '/register-vendor',
-  path: '/register-vendor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MaterialsRoute = MaterialsRouteImport.update({
-  id: '/materials',
-  path: '/materials',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MachinesRoute = MachinesRouteImport.update({
-  id: '/machines',
-  path: '/machines',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ListingsRoute = ListingsRouteImport.update({
-  id: '/listings',
-  path: '/listings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BrowseRoute = BrowseRouteImport.update({
-  id: '/browse',
-  path: '/browse',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -67,49 +50,54 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const BrowseRoute = BrowseRouteImport.update({
+  id: '/browse',
+  path: '/browse',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ListingsRoute = ListingsRouteImport.update({
+  id: '/listings',
+  path: '/listings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VendorSlugRoute = VendorSlugRouteImport.update({
-  id: '/vendor/$slug',
-  path: '/vendor/$slug',
+const MachinesRoute = MachinesRouteImport.update({
+  id: '/machines',
+  path: '/machines',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MaterialsSlugRoute = MaterialsSlugRouteImport.update({
-  id: '/materials_/$slug',
-  path: '/materials/$slug',
+const MaterialsRoute = MaterialsRouteImport.update({
+  id: '/materials',
+  path: '/materials',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MachinesSlugRoute = MachinesSlugRouteImport.update({
-  id: '/machines_/$slug',
-  path: '/machines/$slug',
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ListingsIdRoute = ListingsIdRouteImport.update({
-  id: '/listings_/$id',
-  path: '/listings/$id',
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => AuthRoute,
+const RegisterVendorRoute = RegisterVendorRouteImport.update({
+  id: '/register-vendor',
+  path: '/register-vendor',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedPostRequirementRoute =
-  AuthenticatedPostRequirementRouteImport.update({
-    id: '/post-requirement',
-    path: '/post-requirement',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const RequirementsRoute = RequirementsRouteImport.update({
+  id: '/requirements',
+  path: '/requirements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCustomerDashboardRoute =
@@ -118,15 +106,46 @@ const AuthenticatedCustomerDashboardRoute =
     path: '/customer-dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedOrdersIdRoute = AuthenticatedOrdersIdRouteImport.update({
-  id: '/orders/$id',
-  path: '/orders/$id',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMaterialsNewRoute =
-  AuthenticatedMaterialsNewRouteImport.update({
-    id: '/materials/new',
-    path: '/materials/new',
+const AuthenticatedPostRequirementRoute =
+  AuthenticatedPostRequirementRouteImport.update({
+    id: '/post-requirement',
+    path: '/post-requirement',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const ListingsIdRoute = ListingsIdRouteImport.update({
+  id: '/listings_/$id',
+  path: '/listings/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesSlugRoute = MachinesSlugRouteImport.update({
+  id: '/machines_/$slug',
+  path: '/machines/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaterialsSlugRoute = MaterialsSlugRouteImport.update({
+  id: '/materials_/$slug',
+  path: '/materials/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendorSlugRoute = VendorSlugRouteImport.update({
+  id: '/vendor/$slug',
+  path: '/vendor/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedListingsNewRoute =
+  AuthenticatedListingsNewRouteImport.update({
+    id: '/listings/new',
+    path: '/listings/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMachinesNewRoute =
@@ -135,12 +154,17 @@ const AuthenticatedMachinesNewRoute =
     path: '/machines/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedListingsNewRoute =
-  AuthenticatedListingsNewRouteImport.update({
-    id: '/listings/new',
-    path: '/listings/new',
+const AuthenticatedMaterialsNewRoute =
+  AuthenticatedMaterialsNewRouteImport.update({
+    id: '/materials/new',
+    path: '/materials/new',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOrdersIdRoute = AuthenticatedOrdersIdRouteImport.update({
+  id: '/orders/$id',
+  path: '/orders/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedOrdersMachineIdRoute =
   AuthenticatedOrdersMachineIdRouteImport.update({
     id: '/orders/machine/$id',
@@ -155,8 +179,12 @@ export interface FileRoutesByFullPath {
   '/listings': typeof ListingsRoute
   '/machines': typeof MachinesRoute
   '/materials': typeof MaterialsRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/register-vendor': typeof RegisterVendorRoute
   '/requirements': typeof RequirementsRoute
+  '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/customer-dashboard': typeof AuthenticatedCustomerDashboardRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-requirement': typeof AuthenticatedPostRequirementRoute
@@ -178,8 +206,12 @@ export interface FileRoutesByTo {
   '/listings': typeof ListingsRoute
   '/machines': typeof MachinesRoute
   '/materials': typeof MaterialsRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/register-vendor': typeof RegisterVendorRoute
   '/requirements': typeof RequirementsRoute
+  '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
   '/customer-dashboard': typeof AuthenticatedCustomerDashboardRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/post-requirement': typeof AuthenticatedPostRequirementRoute
@@ -203,8 +235,12 @@ export interface FileRoutesById {
   '/listings': typeof ListingsRoute
   '/machines': typeof MachinesRoute
   '/materials': typeof MaterialsRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/register-vendor': typeof RegisterVendorRoute
   '/requirements': typeof RequirementsRoute
+  '/terms': typeof TermsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/customer-dashboard': typeof AuthenticatedCustomerDashboardRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/post-requirement': typeof AuthenticatedPostRequirementRoute
@@ -228,8 +264,12 @@ export interface FileRouteTypes {
     | '/listings'
     | '/machines'
     | '/materials'
+    | '/privacy'
+    | '/refund-policy'
     | '/register-vendor'
     | '/requirements'
+    | '/terms'
+    | '/admin'
     | '/customer-dashboard'
     | '/dashboard'
     | '/post-requirement'
@@ -251,8 +291,12 @@ export interface FileRouteTypes {
     | '/listings'
     | '/machines'
     | '/materials'
+    | '/privacy'
+    | '/refund-policy'
     | '/register-vendor'
     | '/requirements'
+    | '/terms'
+    | '/admin'
     | '/customer-dashboard'
     | '/dashboard'
     | '/post-requirement'
@@ -275,8 +319,12 @@ export interface FileRouteTypes {
     | '/listings'
     | '/machines'
     | '/materials'
+    | '/privacy'
+    | '/refund-policy'
     | '/register-vendor'
     | '/requirements'
+    | '/terms'
+    | '/_authenticated/admin'
     | '/_authenticated/customer-dashboard'
     | '/_authenticated/dashboard'
     | '/_authenticated/post-requirement'
@@ -300,8 +348,11 @@ export interface RootRouteChildren {
   ListingsRoute: typeof ListingsRoute
   MachinesRoute: typeof MachinesRoute
   MaterialsRoute: typeof MaterialsRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   RegisterVendorRoute: typeof RegisterVendorRoute
   RequirementsRoute: typeof RequirementsRoute
+  TermsRoute: typeof TermsRoute
   ListingsIdRoute: typeof ListingsIdRoute
   MachinesSlugRoute: typeof MachinesSlugRoute
   MaterialsSlugRoute: typeof MaterialsSlugRoute
@@ -310,53 +361,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/requirements': {
-      id: '/requirements'
-      path: '/requirements'
-      fullPath: '/requirements'
-      preLoaderRoute: typeof RequirementsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register-vendor': {
-      id: '/register-vendor'
-      path: '/register-vendor'
-      fullPath: '/register-vendor'
-      preLoaderRoute: typeof RegisterVendorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/materials': {
-      id: '/materials'
-      path: '/materials'
-      fullPath: '/materials'
-      preLoaderRoute: typeof MaterialsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/machines': {
-      id: '/machines'
-      path: '/machines'
-      fullPath: '/machines'
-      preLoaderRoute: typeof MachinesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/listings': {
-      id: '/listings'
-      path: '/listings'
-      fullPath: '/listings'
-      preLoaderRoute: typeof ListingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/browse': {
-      id: '/browse'
-      path: '/browse'
-      fullPath: '/browse'
-      preLoaderRoute: typeof BrowseRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -366,60 +375,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vendor/$slug': {
-      id: '/vendor/$slug'
-      path: '/vendor/$slug'
-      fullPath: '/vendor/$slug'
-      preLoaderRoute: typeof VendorSlugRouteImport
+    '/browse': {
+      id: '/browse'
+      path: '/browse'
+      fullPath: '/browse'
+      preLoaderRoute: typeof BrowseRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/materials_/$slug': {
-      id: '/materials_/$slug'
-      path: '/materials/$slug'
-      fullPath: '/materials/$slug'
-      preLoaderRoute: typeof MaterialsSlugRouteImport
+    '/listings': {
+      id: '/listings'
+      path: '/listings'
+      fullPath: '/listings'
+      preLoaderRoute: typeof ListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/machines_/$slug': {
-      id: '/machines_/$slug'
-      path: '/machines/$slug'
-      fullPath: '/machines/$slug'
-      preLoaderRoute: typeof MachinesSlugRouteImport
+    '/machines': {
+      id: '/machines'
+      path: '/machines'
+      fullPath: '/machines'
+      preLoaderRoute: typeof MachinesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/listings_/$id': {
-      id: '/listings_/$id'
-      path: '/listings/$id'
-      fullPath: '/listings/$id'
-      preLoaderRoute: typeof ListingsIdRouteImport
+    '/materials': {
+      id: '/materials'
+      path: '/materials'
+      fullPath: '/materials'
+      preLoaderRoute: typeof MaterialsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/auth/reset-password': {
-      id: '/auth/reset-password'
-      path: '/reset-password'
-      fullPath: '/auth/reset-password'
-      preLoaderRoute: typeof AuthResetPasswordRouteImport
-      parentRoute: typeof AuthRoute
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/post-requirement': {
-      id: '/_authenticated/post-requirement'
-      path: '/post-requirement'
-      fullPath: '/post-requirement'
-      preLoaderRoute: typeof AuthenticatedPostRequirementRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+    '/register-vendor': {
+      id: '/register-vendor'
+      path: '/register-vendor'
+      fullPath: '/register-vendor'
+      preLoaderRoute: typeof RegisterVendorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/requirements': {
+      id: '/requirements'
+      path: '/requirements'
+      fullPath: '/requirements'
+      preLoaderRoute: typeof RequirementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/customer-dashboard': {
@@ -429,18 +459,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCustomerDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/orders/$id': {
-      id: '/_authenticated/orders/$id'
-      path: '/orders/$id'
-      fullPath: '/orders/$id'
-      preLoaderRoute: typeof AuthenticatedOrdersIdRouteImport
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/materials/new': {
-      id: '/_authenticated/materials/new'
-      path: '/materials/new'
-      fullPath: '/materials/new'
-      preLoaderRoute: typeof AuthenticatedMaterialsNewRouteImport
+    '/_authenticated/post-requirement': {
+      id: '/_authenticated/post-requirement'
+      path: '/post-requirement'
+      fullPath: '/post-requirement'
+      preLoaderRoute: typeof AuthenticatedPostRequirementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/listings_/$id': {
+      id: '/listings_/$id'
+      path: '/listings/$id'
+      fullPath: '/listings/$id'
+      preLoaderRoute: typeof ListingsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines_/$slug': {
+      id: '/machines_/$slug'
+      path: '/machines/$slug'
+      fullPath: '/machines/$slug'
+      preLoaderRoute: typeof MachinesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/materials_/$slug': {
+      id: '/materials_/$slug'
+      path: '/materials/$slug'
+      fullPath: '/materials/$slug'
+      preLoaderRoute: typeof MaterialsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendor/$slug': {
+      id: '/vendor/$slug'
+      path: '/vendor/$slug'
+      fullPath: '/vendor/$slug'
+      preLoaderRoute: typeof VendorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/listings/new': {
+      id: '/_authenticated/listings/new'
+      path: '/listings/new'
+      fullPath: '/listings/new'
+      preLoaderRoute: typeof AuthenticatedListingsNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/machines/new': {
@@ -450,11 +522,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMachinesNewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/listings/new': {
-      id: '/_authenticated/listings/new'
-      path: '/listings/new'
-      fullPath: '/listings/new'
-      preLoaderRoute: typeof AuthenticatedListingsNewRouteImport
+    '/_authenticated/materials/new': {
+      id: '/_authenticated/materials/new'
+      path: '/materials/new'
+      fullPath: '/materials/new'
+      preLoaderRoute: typeof AuthenticatedMaterialsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/orders/$id': {
+      id: '/_authenticated/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/orders/$id'
+      preLoaderRoute: typeof AuthenticatedOrdersIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/orders/machine/$id': {
@@ -468,6 +547,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedCustomerDashboardRoute: typeof AuthenticatedCustomerDashboardRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPostRequirementRoute: typeof AuthenticatedPostRequirementRoute
@@ -479,6 +559,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedCustomerDashboardRoute: AuthenticatedCustomerDashboardRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPostRequirementRoute: AuthenticatedPostRequirementRoute,
@@ -510,8 +591,11 @@ const rootRouteChildren: RootRouteChildren = {
   ListingsRoute: ListingsRoute,
   MachinesRoute: MachinesRoute,
   MaterialsRoute: MaterialsRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   RegisterVendorRoute: RegisterVendorRoute,
   RequirementsRoute: RequirementsRoute,
+  TermsRoute: TermsRoute,
   ListingsIdRoute: ListingsIdRoute,
   MachinesSlugRoute: MachinesSlugRoute,
   MaterialsSlugRoute: MaterialsSlugRoute,
