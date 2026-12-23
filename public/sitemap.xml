@@ -26,11 +26,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.industryresource.in/listings</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.industryresource.in/register-vendor</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

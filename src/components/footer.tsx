@@ -99,7 +99,6 @@ export function Footer() {
             <li><Link to="/browse" className="hover:text-white hover:underline">Browse workshops</Link></li>
             <li><Link to="/machines" className="hover:text-white hover:underline">Machines for sale</Link></li>
             <li><Link to="/materials" className="hover:text-white hover:underline">Materials &amp; spares</Link></li>
-            <li><Link to="/listings" className="hover:text-white hover:underline">Classifieds</Link></li>
             <li><Link to="/requirements" className="hover:text-white hover:underline">Open requirements</Link></li>
             <li><Link to="/post-requirement" className="hover:text-white hover:underline">Post a requirement</Link></li>
           </ul>
@@ -128,7 +127,6 @@ export function Footer() {
             )}
             <li><Link to="/machines/new" className="hover:text-white hover:underline">Sell a machine</Link></li>
             <li><Link to="/materials/new" className="hover:text-white hover:underline">Sell material / spares</Link></li>
-            <li><Link to="/listings/new" className="hover:text-white hover:underline">Post a classified</Link></li>
             <li><Link to="/dashboard" className="hover:text-white hover:underline">Vendor dashboard</Link></li>
             <li><Link to="/auth" className="hover:text-white hover:underline">Login / sign up</Link></li>
           </ul>

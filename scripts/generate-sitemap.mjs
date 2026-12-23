@@ -59,7 +59,6 @@ async function main() {
     { loc: `${SITE_URL}/machines`, changefreq: "daily", priority: "0.8" },
     { loc: `${SITE_URL}/materials`, changefreq: "daily", priority: "0.8" },
     { loc: `${SITE_URL}/requirements`, changefreq: "daily", priority: "0.8" },
-    { loc: `${SITE_URL}/listings`, changefreq: "daily", priority: "0.7" },
     { loc: `${SITE_URL}/register-vendor`, changefreq: "monthly", priority: "0.7" },
     { loc: `${SITE_URL}/privacy`, changefreq: "yearly", priority: "0.2" },
     { loc: `${SITE_URL}/terms`, changefreq: "yearly", priority: "0.2" },

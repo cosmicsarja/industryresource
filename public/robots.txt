@@ -9,7 +9,6 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /customer-dashboard
 Disallow: /post-requirement
-Disallow: /listings/new
 Disallow: /machines/new
 Disallow: /materials/new
 Disallow: /auth

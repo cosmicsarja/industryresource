@@ -14,7 +14,6 @@ import {
   Factory,
   Cog,
   Layers,
-  Tag,
   LogOut,
   LayoutDashboard,
   ShoppingBag,
@@ -88,7 +87,6 @@ export function Navbar() {
     { to: "/browse", label: "Workshops", icon: Factory },
     { to: "/machines", label: "Machines", icon: Cog },
     { to: "/materials", label: "Materials", icon: Layers },
-    { to: "/listings", label: "Classifieds", icon: Tag },
     { to: "/requirements", label: t("requirements"), icon: ClipboardList },
   ] as const;
 
@@ -230,10 +228,6 @@ export function Navbar() {
                         <DropdownMenuItem onClick={() => navigate({ to: "/materials/new" })}>
                           <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
                           Sell material / spares
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => navigate({ to: "/listings/new" })}>
-                          <Tag className="h-4 w-4 text-primary" aria-hidden="true" />
-                          Post a classified
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                       </>
