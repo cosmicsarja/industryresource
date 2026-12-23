@@ -1,40 +1,32 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] text-sm font-semibold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-55 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        /* Solid primary — navy — stays fully opaque for accessibility/CTA clarity */
-        default:
-          "bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:shadow-lg hover:-translate-y-0.5",
-        /* Solid destructive */
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        /* Glass secondary button */
+        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+        action: "bg-action text-action-foreground hover:bg-action-hover",
+        accent: "bg-action text-action-foreground hover:bg-action-hover",
+        whatsapp: "bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp-hover",
+        destructive: "bg-danger text-danger-foreground hover:bg-danger/90",
         outline:
-          "glass-btn border-white/20 text-foreground hover:border-white/30",
-        /* Glass secondary button (slightly more opaque) */
-        secondary:
-          "glass-btn bg-white/12 border-white/18 text-secondary-foreground",
-        /* Ghost — transparent until hover */
-        ghost:
-          "hover:bg-white/10 hover:text-foreground text-foreground/80 transition-colors",
-        /* Text link */
-        link: "text-primary underline-offset-4 hover:underline",
-        /* Safety orange CTA — solid, high-contrast */
-        accent:
-          "bg-accent text-accent-foreground shadow-md hover:bg-accent/90 hover:shadow-[0_0_24px_rgba(249,115,22,0.45)] hover:-translate-y-0.5",
+          "border border-input-border bg-surface text-ink hover:bg-muted hover:border-primary",
+        secondary: "border border-border bg-secondary text-ink hover:bg-border/60",
+        ghost: "text-ink hover:bg-muted",
+        link: "text-link underline-offset-4 hover:underline px-0 h-auto min-h-0",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-10 rounded-xl px-8",
-        icon: "h-9 w-9",
+        default: "min-h-[40px] px-4 py-2",
+        sm: "min-h-[36px] px-3 py-1.5 text-[13px]",
+        lg: "min-h-[44px] px-6 py-2.5 text-base",
+        touch: "min-h-[44px] px-4 py-2 text-sm",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {
@@ -47,13 +39,30 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  loading?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
+    if (asChild) {
+      return (
+        <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
+          {children}
+        </Comp>
+      );
+    }
     return (
-      <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
+      <Comp
+        className={cn(buttonVariants({ variant, size, className }))}
+        ref={ref}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        {...props}
+      >
+        {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+        {children}
+      </Comp>
     );
   },
 );

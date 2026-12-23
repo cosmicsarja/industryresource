@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Package } from "lucide-react";
 import { BuyNowBadge, EnquireBadge, StockStatusBadge, formatINR } from "./badges";
 import { ZoneBadge } from "@/components/badges";
+import { cn } from "@/lib/utils";
 
 export interface MaterialCardData {
   id: string;
@@ -16,48 +17,84 @@ export interface MaterialCardData {
   stock_quantity: number | null;
   is_in_stock: boolean | null;
   allow_online_payment: boolean | null;
-
   min_order_quantity: number | null;
   zone: string | null;
   primary_photo?: string | null;
 }
 
-export function MaterialCard({ m }: { m: MaterialCardData }) {
+export function MaterialCard({ m, layout = "grid" }: { m: MaterialCardData; layout?: "grid" | "list" }) {
   return (
-    <Card className="group overflow-hidden border-border/70 transition hover:border-primary/40 hover:shadow-lg">
-      <Link to="/materials/$slug" params={{ slug: m.slug }} className="block">
-        <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+    <Card
+      className={cn(
+        "flex overflow-hidden border-border bg-surface hover:border-primary",
+        layout === "list" ? "flex-col sm:flex-row" : "flex-col h-full",
+      )}
+    >
+      <Link
+        to="/materials/$slug"
+        params={{ slug: m.slug }}
+        className={cn("flex min-w-0 flex-1", layout === "list" ? "flex-col sm:flex-row" : "flex-col")}
+      >
+        <div
+          className={cn(
+            "relative overflow-hidden bg-muted shrink-0",
+            layout === "list" ? "w-full sm:w-52 aspect-[16/10] sm:aspect-auto" : "aspect-[16/10]",
+          )}
+        >
           {m.primary_photo ? (
-            <img src={m.primary_photo} alt={m.title} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
+            <img
+              src={m.primary_photo}
+              alt={m.title}
+              width={480}
+              height={300}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
-              <Package className="h-14 w-14" />
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-text">
+              <Package className="h-10 w-10" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-[13px] font-medium">{m.material_type || "Material / spare"}</span>
             </div>
           )}
-          <div className="absolute left-3 top-3">
+          <div className="absolute left-2.5 top-2.5">
             {m.allow_online_payment ? <BuyNowBadge /> : <EnquireBadge />}
           </div>
         </div>
-      </Link>
-      <CardContent className="space-y-2 p-4">
-        <h3 className="font-display text-base font-bold leading-tight line-clamp-2">{m.title}</h3>
-        {(m.material_type || m.grade_or_spec) && (
-          <p className="text-xs text-muted-foreground line-clamp-1">{[m.material_type, m.grade_or_spec].filter(Boolean).join(" · ")}</p>
-        )}
-        <div className="flex items-center justify-between">
-          <div className="font-display text-base font-bold text-primary">
-            {m.price_per_unit ? `${formatINR(m.price_per_unit)} / ${m.unit}` : "On Enquiry"}
+        <CardContent className="flex flex-1 flex-col gap-2 p-4 min-w-0">
+          <h3 className="font-display text-base font-semibold leading-snug text-ink line-clamp-2">{m.title}</h3>
+          {(m.material_type || m.grade_or_spec) && (
+            <p className="text-[13px] text-muted-text line-clamp-1">
+              {[m.material_type, m.grade_or_spec].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-display text-lg font-bold text-primary tabular-nums">
+              {m.price_per_unit ? `${formatINR(m.price_per_unit)} / ${m.unit}` : "Ask for price"}
+            </div>
+            <StockStatusBadge inStock={!!m.is_in_stock} qty={m.stock_quantity ? Number(m.stock_quantity) : null} />
           </div>
-          <StockStatusBadge inStock={!!m.is_in_stock} qty={m.stock_quantity ? Number(m.stock_quantity) : null} />
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ZoneBadge zone={m.zone} />
-          {m.min_order_quantity ? <span>Min order: {m.min_order_quantity} {m.unit}</span> : null}
-        </div>
-        <Button asChild size="sm" className="w-full" variant="outline">
-          <Link to="/materials/$slug" params={{ slug: m.slug }}>View Details</Link>
+          <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-text">
+            <ZoneBadge zone={m.zone} />
+            {m.min_order_quantity ? (
+              <span className="tabular-nums">
+                Min order: {m.min_order_quantity} {m.unit}
+              </span>
+            ) : null}
+          </div>
+        </CardContent>
+      </Link>
+      <div
+        className={cn(
+          "border-t border-border p-3 shrink-0",
+          layout === "list" && "sm:flex sm:w-40 sm:items-center sm:border-t-0 sm:border-l",
+        )}
+      >
+        <Button asChild size="touch" className="w-full" variant="outline">
+          <Link to="/materials/$slug" params={{ slug: m.slug }}>
+            View details
+          </Link>
         </Button>
-      </CardContent>
+      </div>
     </Card>
   );
 }

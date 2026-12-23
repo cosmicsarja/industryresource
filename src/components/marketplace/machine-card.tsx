@@ -1,54 +1,99 @@
 import { Link } from "@tanstack/react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Hammer } from "lucide-react";
+import { Cog } from "lucide-react";
 import { ConditionBadge, formatINR } from "./badges";
 import { ZoneBadge } from "@/components/badges";
+import { SpecPlate, machineSpecsToSpecRows } from "@/components/spec-plate";
+import { cn } from "@/lib/utils";
 
 export interface MachineCardData {
   id: string;
   slug: string;
   title: string;
+  machine_type?: string | null;
   brand: string | null;
   model: string | null;
+  manufacture_year?: number | null;
   condition: string;
   asking_price: number | null;
   price_type: string | null;
+  quantity_available?: number | null;
+  specifications?: Record<string, unknown> | null;
   zone: string | null;
   primary_photo?: string | null;
 }
 
+export function MachineCard({ m, layout = "grid" }: { m: MachineCardData; layout?: "grid" | "list" }) {
+  const specRows = machineSpecsToSpecRows({
+    machine_type: m.machine_type,
+    brand: m.brand,
+    model: m.model,
+    manufacture_year: m.manufacture_year,
+    quantity_available: m.quantity_available,
+    specifications: m.specifications,
+  });
 
-export function MachineCard({ m }: { m: MachineCardData }) {
   return (
-    <Card className="group overflow-hidden border-border/70 transition hover:border-primary/40 hover:shadow-lg">
-      <Link to="/machines/$slug" params={{ slug: m.slug }} className="block">
-        <div className="relative aspect-[16/10] overflow-hidden bg-muted">
+    <Card
+      className={cn(
+        "flex overflow-hidden border-border bg-surface hover:border-primary",
+        layout === "list" ? "flex-col sm:flex-row" : "flex-col h-full",
+      )}
+    >
+      <Link
+        to="/machines/$slug"
+        params={{ slug: m.slug }}
+        className={cn("flex min-w-0 flex-1", layout === "list" ? "flex-col sm:flex-row" : "flex-col")}
+      >
+        <div
+          className={cn(
+            "relative overflow-hidden bg-muted shrink-0",
+            layout === "list" ? "w-full sm:w-52 aspect-[16/10] sm:aspect-auto" : "aspect-[16/10]",
+          )}
+        >
           {m.primary_photo ? (
-            <img src={m.primary_photo} alt={m.title} className="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
+            <img
+              src={m.primary_photo}
+              alt={m.title}
+              width={480}
+              height={300}
+              className="h-full w-full object-cover"
+              loading="lazy"
+            />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground/40">
-              <Hammer className="h-14 w-14" />
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-text">
+              <Cog className="h-10 w-10" strokeWidth={1.75} aria-hidden="true" />
+              <span className="text-[13px] font-medium">{m.machine_type || "Industrial machine"}</span>
             </div>
           )}
-          <div className="absolute left-3 top-3"><ConditionBadge condition={m.condition} /></div>
-        </div>
-      </Link>
-      <CardContent className="space-y-2 p-4">
-        <h3 className="font-display text-base font-bold leading-tight line-clamp-2">{m.title}</h3>
-        {(m.brand || m.model) && (
-          <p className="text-xs text-muted-foreground">{[m.brand, m.model].filter(Boolean).join(" · ")}</p>
-        )}
-        <div className="flex items-center justify-between">
-          <div className="font-display text-lg font-bold text-primary">
-            {m.price_type === "on_request" ? "Price on Request" : formatINR(m.asking_price)}
+          <div className="absolute left-2.5 top-2.5">
+            <ConditionBadge condition={m.condition} />
           </div>
-          <ZoneBadge zone={m.zone} />
         </div>
-        <Button asChild size="sm" className="w-full" variant="outline">
-          <Link to="/machines/$slug" params={{ slug: m.slug }}>View Details</Link>
+        <CardContent className="flex flex-1 flex-col gap-2.5 p-4 min-w-0">
+          <h3 className="font-display text-base font-semibold leading-snug text-ink line-clamp-2">{m.title}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-display text-lg font-bold text-primary tabular-nums">
+              {m.price_type === "on_request" || !m.asking_price ? "Ask for price" : formatINR(m.asking_price)}
+            </div>
+            <ZoneBadge zone={m.zone} />
+          </div>
+          {specRows.length > 0 && <SpecPlate rows={specRows} maxRows={2} />}
+        </CardContent>
+      </Link>
+      <div
+        className={cn(
+          "border-t border-border p-3 shrink-0",
+          layout === "list" && "sm:flex sm:w-40 sm:items-center sm:border-t-0 sm:border-l",
+        )}
+      >
+        <Button asChild size="touch" className="w-full" variant="outline">
+          <Link to="/machines/$slug" params={{ slug: m.slug }}>
+            View details
+          </Link>
         </Button>
-      </CardContent>
+      </div>
     </Card>
   );
 }

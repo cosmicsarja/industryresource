@@ -6,24 +6,36 @@ import { cn } from "@/lib/utils";
 export function WhatsAppButton({
   phone,
   vendorId,
+  vendorName,
+  pageContext,
   label = "WhatsApp",
-  message = "Hi, I found your workshop on IndustryResource (industryresource.in).",
+  message,
   className,
-  size = "sm",
+  size = "default",
 }: {
   phone?: string | null;
   vendorId?: string;
+  vendorName?: string;
+  pageContext?: string;
   label?: string;
   message?: string;
   className?: string;
-  size?: "sm" | "default" | "lg" | "icon";
+  size?: "sm" | "default" | "lg" | "touch" | "icon";
 }) {
   if (!phone) return null;
   const cleaned = phone.replace(/\D/g, "");
-  const number = cleaned.startsWith("91") ? cleaned : `91${cleaned}`;
-  const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  if (!cleaned) return null;
+  const number = cleaned.startsWith("91") && cleaned.length > 10 ? cleaned : `91${cleaned.slice(-10)}`;
 
-  const handleClick = async () => {
+  const resolvedMessage =
+    message ??
+    (vendorName
+      ? `Hi ${vendorName}, I found your listing${pageContext ? ` (${pageContext})` : ""} on IndustryResource (www.industryresource.in).`
+      : `Hi, I found your listing${pageContext ? ` (${pageContext})` : ""} on IndustryResource (www.industryresource.in).`);
+
+  const url = `https://wa.me/${number}?text=${encodeURIComponent(resolvedMessage)}`;
+
+  const handleClick = () => {
     if (vendorId) {
       void supabase.from("analytics_events").insert({
         vendor_id: vendorId,
@@ -33,13 +45,16 @@ export function WhatsAppButton({
   };
 
   return (
-    <Button
-      asChild
-      size={size}
-      className={cn("bg-success text-success-foreground hover:bg-success/90", className)}
-    >
-      <a href={url} target="_blank" rel="noopener noreferrer" onClick={handleClick}>
-        <MessageCircle className="mr-1.5 h-4 w-4" /> {label}
+    <Button asChild variant="whatsapp" size={size} className={cn("font-semibold", className)}>
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={handleClick}
+        aria-label={label ? `${label}${vendorName ? ` ${vendorName}` : ""}` : `WhatsApp${vendorName ? ` ${vendorName}` : ""}`}
+      >
+        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {label ? <span>{label}</span> : null}
       </a>
     </Button>
   );

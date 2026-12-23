@@ -1,40 +1,51 @@
-import { BadgeCheck, Star } from "lucide-react";
+import { BadgeCheck, Award, MapPin, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function VerifiedBadge({ className }: { className?: string }) {
+/** Show ONLY when database says `is_verified === true`. */
+export function VerifiedBadge({ className, label = "Verified" }: { className?: string; label?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full backdrop-blur-sm px-2 py-0.5 text-xs font-semibold",
-        "bg-success/15 border border-success/35 text-success",
-        "shadow-[0_0_12px_rgba(16,185,129,0.3)]",
+        "inline-flex items-center gap-1 rounded-[4px] border border-success/25 bg-success-bg px-2 py-0.5 text-[13px] font-semibold leading-tight text-success",
         className,
       )}
     >
-      <BadgeCheck className="h-3.5 w-3.5" /> Verified
+      <BadgeCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+      {label}
     </span>
   );
 }
 
-const planStyles: Record<string, string> = {
-  free: "bg-white/8 border-white/15 text-muted-foreground backdrop-blur-sm",
-  standard:
-    "bg-blue-500/15 border-blue-400/30 text-blue-300 backdrop-blur-sm shadow-[0_0_10px_rgba(59,130,246,0.2)]",
-  premium:
-    "bg-amber-500/15 border-amber-400/35 text-amber-300 backdrop-blur-sm shadow-[0_0_10px_rgba(245,158,11,0.25)]",
-  gold: "bg-fuchsia-500/15 border-fuchsia-400/35 text-fuchsia-300 backdrop-blur-sm shadow-[0_0_10px_rgba(217,70,239,0.25)]",
-};
-
-export function PlanBadge({ plan, className }: { plan: string; className?: string }) {
+export function FeaturedBadge({ className, label = "Featured" }: { className?: string; label?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold capitalize",
-        planStyles[plan] ?? planStyles.free,
+        "inline-flex items-center gap-1 rounded-[4px] border border-premium/25 bg-premium-bg px-2 py-0.5 text-[13px] font-semibold leading-tight text-premium",
         className,
       )}
     >
-      {plan}
+      <Award className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+export function PlanBadge({ plan, className }: { plan: string; className?: string }) {
+  const normalized = (plan || "free").toLowerCase();
+  if (normalized === "free") return null;
+
+  const isPremiumTier = normalized === "premium" || normalized === "gold";
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[13px] font-semibold leading-tight capitalize",
+        isPremiumTier
+          ? "border-premium/25 bg-premium-bg text-premium"
+          : "border-primary/25 bg-primary/10 text-primary",
+        className,
+      )}
+    >
+      {normalized}
     </span>
   );
 }
@@ -44,44 +55,39 @@ export function ZoneBadge({ zone, className }: { zone?: string | null; className
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-lg backdrop-blur-sm px-2 py-0.5 text-xs font-medium",
-        "bg-primary/15 border border-primary/25 text-primary",
+        "inline-flex items-center gap-1 rounded-[4px] border border-border bg-page px-2 py-0.5 text-[13px] font-medium leading-tight text-muted-text",
         className,
       )}
     >
+      <MapPin className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       {zone}
     </span>
   );
 }
 
+/** Never renders 0.0 (0) — returns null if there are no reviews yet. */
 export function StarRating({
   value,
   count,
   size = "sm",
+  showEmpty = false,
 }: {
   value: number;
   count?: number;
   size?: "sm" | "md";
+  showEmpty?: boolean;
 }) {
+  if (!showEmpty && (!count || count <= 0 || !value || value <= 0)) {
+    return null;
+  }
+
   const px = size === "md" ? "h-4 w-4" : "h-3.5 w-3.5";
   return (
-    <div className="inline-flex items-center gap-1 text-xs">
-      <div className="flex">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Star
-            key={i}
-            className={cn(
-              px,
-              i <= Math.round(value)
-                ? "fill-accent text-accent"
-                : "text-white/15",
-            )}
-          />
-        ))}
-      </div>
-      <span className="font-medium tabular-nums text-foreground">{value.toFixed(1)}</span>
-      {count !== undefined && (
-        <span className="text-muted-foreground">({count})</span>
+    <div className="inline-flex items-center gap-1 text-[13px]" aria-label={`Rated ${value.toFixed(1)} out of 5${count ? ` from ${count} reviews` : ""}`}>
+      <Star className={cn(px, "fill-premium text-premium shrink-0")} aria-hidden="true" />
+      <span className="font-semibold tabular-nums text-ink">{value.toFixed(1)}</span>
+      {count !== undefined && count > 0 && (
+        <span className="text-muted-text tabular-nums">({count})</span>
       )}
     </div>
   );
