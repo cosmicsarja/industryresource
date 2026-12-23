@@ -14,6 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { compatibleSupabase } from "@/integrations/supabase/client-compat";
@@ -320,6 +326,11 @@ function VendorDashboard() {
 
 function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof useQueryClient> }) {
   const [subTab, setSubTab] = useState<"machines" | "materials">("machines");
+  const [photoTarget, setPhotoTarget] = useState<{
+    kind: "machine" | "material";
+    id: string;
+    title: string;
+  } | null>(null);
 
   const { data: machines = [], isLoading: mLoading } = useQuery({
     queryKey: ["my-machine-listings", vendorId],
@@ -457,6 +468,16 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-9 w-9 sm:h-8 sm:w-8"
+                            title="Manage photos"
+                            aria-label={`Manage photos for ${m.title}`}
+                            onClick={() => setPhotoTarget({ kind: "machine", id: m.id, title: m.title })}
+                          >
+                            <Camera className="h-4 w-4 text-primary" />
+                          </Button>
                           <Button asChild size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title="View listing">
                             <Link to="/machines/$slug" params={{ slug: m.slug }}><Eye className="h-4 w-4" /></Link>
                           </Button>
@@ -527,6 +548,16 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-9 w-9 sm:h-8 sm:w-8"
+                            title="Manage photos"
+                            aria-label={`Manage photos for ${m.title}`}
+                            onClick={() => setPhotoTarget({ kind: "material", id: m.id, title: m.title })}
+                          >
+                            <Camera className="h-4 w-4 text-primary" />
+                          </Button>
                           <Button asChild size="icon" variant="ghost" className="h-9 w-9 sm:h-8 sm:w-8" title="View listing">
                             <Link to="/materials/$slug" params={{ slug: m.slug }}><Eye className="h-4 w-4" /></Link>
                           </Button>
@@ -549,7 +580,218 @@ function ListingsTab({ vendorId, qc }: { vendorId: string; qc: ReturnType<typeof
           )}
         </div>
       )}
+
+      {photoTarget && (
+        <ListingPhotosDialog
+          vendorId={vendorId}
+          kind={photoTarget.kind}
+          listingId={photoTarget.id}
+          title={photoTarget.title}
+          onClose={() => setPhotoTarget(null)}
+          qc={qc}
+        />
+      )}
     </div>
+  );
+}
+
+function ListingPhotosDialog({
+  vendorId,
+  kind,
+  listingId,
+  title,
+  onClose,
+  qc,
+}: {
+  vendorId: string;
+  kind: "machine" | "material";
+  listingId: string;
+  title: string;
+  onClose: () => void;
+  qc: ReturnType<typeof useQueryClient>;
+}) {
+  const table = kind === "machine" ? "machine_photos" : "material_photos";
+  const bucket = kind === "machine" ? "machine-photos" : "material-photos";
+  const [uploading, setUploading] = useState(false);
+
+  const { data: photos = [], isLoading, refetch } = useQuery({
+    queryKey: ["listing-photos-mgr", table, listingId],
+    queryFn: async () => {
+      const { data, error } =
+        kind === "machine"
+          ? await supabase
+              .from("machine_photos")
+              .select("id,photo_url,is_primary,sort_order")
+              .eq("machine_id", listingId)
+              .order("is_primary", { ascending: false })
+              .order("sort_order")
+          : await supabase
+              .from("material_photos")
+              .select("id,photo_url,is_primary,sort_order")
+              .eq("material_id", listingId)
+              .order("is_primary", { ascending: false })
+              .order("sort_order");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const invalidatePublic = () => {
+    void qc.invalidateQueries({ queryKey: ["material-primary-photos"] });
+    void qc.invalidateQueries({ queryKey: ["machine-primary-photos"] });
+    void qc.invalidateQueries({ queryKey: ["home-material-photos"] });
+    void qc.invalidateQueries({ queryKey: ["home-machine-photos"] });
+    void refetch();
+  };
+
+  const handleUpload = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setUploading(true);
+    try {
+      const raw = Array.from(fileList);
+      const compressed = await Promise.all(raw.map((f) => compressImageFile(f, { maxWidth: 1200, quality: 0.82 })));
+      let saved = 0;
+      for (let i = 0; i < compressed.length; i++) {
+        const f = compressed[i];
+        const rawExt = f.name.split(".").pop()?.toLowerCase() ?? "webp";
+        const ext = ["jpg", "jpeg", "png", "webp", "gif"].includes(rawExt) ? rawExt : "webp";
+        const path = `${vendorId}/${listingId}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from(bucket)
+          .upload(path, f, { upsert: false, contentType: f.type || `image/${ext}` });
+        if (upErr) {
+          toast.error(`Upload failed: ${upErr.message}`);
+          continue;
+        }
+        const { data: pub } = supabase.storage.from(bucket).getPublicUrl(path);
+        const { error: dbErr } =
+          kind === "machine"
+            ? await supabase.from("machine_photos").insert({
+                machine_id: listingId,
+                photo_url: pub.publicUrl,
+                is_primary: photos.length === 0 && saved === 0,
+                sort_order: photos.length + saved,
+              })
+            : await supabase.from("material_photos").insert({
+                material_id: listingId,
+                photo_url: pub.publicUrl,
+                is_primary: photos.length === 0 && saved === 0,
+                sort_order: photos.length + saved,
+              });
+        if (dbErr) {
+          toast.error(`Could not save photo: ${dbErr.message}`);
+          continue;
+        }
+        saved++;
+      }
+      if (saved > 0) {
+        toast.success(`Uploaded ${saved} photo${saved === 1 ? "" : "s"}!`);
+        invalidatePublic();
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const setPrimary = async (photoId: string) => {
+    if (kind === "machine") {
+      await supabase.from("machine_photos").update({ is_primary: false }).eq("machine_id", listingId);
+    } else {
+      await supabase.from("material_photos").update({ is_primary: false }).eq("material_id", listingId);
+    }
+    const { error } =
+      kind === "machine"
+        ? await supabase.from("machine_photos").update({ is_primary: true }).eq("id", photoId)
+        : await supabase.from("material_photos").update({ is_primary: true }).eq("id", photoId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Primary photo updated");
+      invalidatePublic();
+    }
+  };
+
+  const removePhoto = async (photoId: string) => {
+    const { error } =
+      kind === "machine"
+        ? await supabase.from("machine_photos").delete().eq("id", photoId)
+        : await supabase.from("material_photos").delete().eq("id", photoId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Photo removed");
+      invalidatePublic();
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-display text-lg font-bold text-primary">
+            Photos — {title}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <label className="flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-[4px] border-2 border-dashed border-input-border bg-page p-4 text-sm font-medium text-ink hover:border-primary">
+            <Upload className="h-4 w-4 text-primary" aria-hidden="true" />
+            <span>{uploading ? "Uploading…" : "Upload listing photos"}</span>
+            <input
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => {
+                void handleUpload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+
+          {isLoading ? (
+            <p className="text-center text-sm text-muted-text py-4">Loading photos…</p>
+          ) : photos.length === 0 ? (
+            <p className="rounded-[4px] border border-border bg-page p-4 text-center text-sm text-muted-text">
+              No photos uploaded for this listing yet.
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {photos.map((p) => (
+                <div key={p.id} className="overflow-hidden rounded-[4px] border border-border bg-surface">
+                  <div className="relative aspect-square bg-muted">
+                    <img src={p.photo_url} alt={title} className="h-full w-full object-cover" />
+                    {p.is_primary && (
+                      <span className="absolute left-1.5 top-1.5 rounded-[4px] bg-primary px-2 py-0.5 text-[12px] font-semibold text-primary-foreground">
+                        Primary
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-1 border-t border-border p-1.5">
+                    <Button
+                      size="sm"
+                      variant={p.is_primary ? "secondary" : "outline"}
+                      disabled={Boolean(p.is_primary)}
+                      onClick={() => void setPrimary(p.id)}
+                      className="h-8 flex-1 px-2 text-[12px]"
+                    >
+                      {p.is_primary ? "Cover" : "Set cover"}
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 text-danger"
+                      aria-label="Delete photo"
+                      onClick={() => void removePhoto(p.id)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -75,16 +75,41 @@ function NewMachine() {
       }).select("id,slug").single();
       if (error) throw error;
 
+      let uploadedCount = 0;
+      let failedCount = 0;
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        const path = `${vendor.id}/${inserted.id}/${Date.now()}-${i}-${f.name}`;
-        const { error: upErr } = await supabase.storage.from("machine-photos").upload(path, f);
-        if (upErr) { toast.error(`Photo upload failed: ${upErr.message}`); continue; }
+        const rawExt = f.name.split(".").pop()?.toLowerCase() ?? "webp";
+        const ext = ["jpg", "jpeg", "png", "webp", "gif"].includes(rawExt) ? rawExt : "webp";
+        const path = `${vendor.id}/${inserted.id}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("machine-photos")
+          .upload(path, f, { upsert: false, contentType: f.type || `image/${ext}` });
+        if (upErr) {
+          failedCount++;
+          toast.error(`Photo upload failed: ${upErr.message}`);
+          continue;
+        }
         const { data: pub } = supabase.storage.from("machine-photos").getPublicUrl(path);
-        await supabase.from("machine_photos").insert({ machine_id: inserted.id, photo_url: pub.publicUrl, is_primary: i === 0, sort_order: i });
+        const { error: dbErr } = await supabase.from("machine_photos").insert({
+          machine_id: inserted.id,
+          photo_url: pub.publicUrl,
+          is_primary: uploadedCount === 0,
+          sort_order: uploadedCount,
+        });
+        if (dbErr) {
+          failedCount++;
+          toast.error(`Could not save photo record: ${dbErr.message}`);
+          continue;
+        }
+        uploadedCount++;
       }
 
-      toast.success("Your machine is now listed!");
+      if (failedCount > 0 && uploadedCount === 0) {
+        toast.warning("Listing published without photos. Run setup_all_photo_storage.sql in Supabase, then upload photos from your dashboard.");
+      } else {
+        toast.success(uploadedCount > 0 ? `Your machine is live with ${uploadedCount} photo${uploadedCount === 1 ? "" : "s"}!` : "Your machine is now listed!");
+      }
       navigate({ to: "/machines/$slug", params: { slug: inserted.slug } });
     } catch (err: any) {
       toast.error(err.message || "Failed to create listing");

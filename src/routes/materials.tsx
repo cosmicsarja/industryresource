@@ -123,6 +123,7 @@ function MaterialsPage() {
         .from("material_photos")
         .select("material_id,photo_url,is_primary,sort_order")
         .in("material_id", ids)
+        .order("is_primary", { ascending: false })
         .order("sort_order");
       const map: Record<string, string> = {};
       for (const p of data ?? []) {

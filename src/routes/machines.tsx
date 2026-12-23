@@ -131,6 +131,7 @@ function MachinesPage() {
         .from("machine_photos")
         .select("machine_id,photo_url,is_primary,sort_order")
         .in("machine_id", ids)
+        .order("is_primary", { ascending: false })
         .order("sort_order");
       const map: Record<string, string> = {};
       for (const p of data ?? []) {
