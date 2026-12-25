@@ -183,8 +183,8 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="ir-container flex flex-1 items-center justify-center py-10">
-        <div className="w-full max-w-md rounded-[6px] border border-border bg-surface p-6">
+      <main className="ir-cad-banner flex flex-1 items-center justify-center border-b-0 py-10 px-4">
+        <div className="ir-3d-surface-static w-full max-w-md rounded-[12px] p-6 sm:p-7">
           <Tabs defaultValue="login">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">{t("login")}</TabsTrigger>

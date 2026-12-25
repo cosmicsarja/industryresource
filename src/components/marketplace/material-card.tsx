@@ -49,6 +49,7 @@ export function MaterialCard({ m, layout = "grid" }: { m: MaterialCardData; layo
               height={300}
               className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-muted-text">

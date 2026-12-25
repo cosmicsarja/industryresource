@@ -317,7 +317,7 @@ function BrowsePage() {
     <div className="flex min-h-screen flex-col bg-page">
       <Navbar />
 
-      <div className="border-b border-[#D8D1C9] bg-[linear-gradient(130deg,#EBE6E0_0%,#F4F1ED_52%,#E8E2DC_100%)]">
+      <div className="ir-cad-banner">
         <div className="ir-container py-6">
           <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Workshops" }]} />
           <h1 className="mt-2 font-display text-[24px] font-bold text-ink md:text-[28px]">

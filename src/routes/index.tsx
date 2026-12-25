@@ -293,49 +293,62 @@ function HomePage() {
             }),
           }}
         />
-        {/* ─── 1. CLEAN PROFESSIONAL B2B HERO ─────────────────────────────── */}
-        <section className="ir-3d-stage relative overflow-hidden border-b border-[#DCE0E5] bg-white text-ink">
-          {/* Subtle workshop image blended cleanly behind crisp white fade (no dark wall, no glass look) */}
-          <img
-            src="/hero-bg.jpg"
-            alt=""
+        {/* ─── 1. PRECISION ARCHITECTURAL B2B HERO (0ms instant load) ──────── */}
+        <section className="ir-3d-stage relative overflow-hidden border-b border-[#D5DCE6] bg-[linear-gradient(115deg,#E7EEF7_0%,#F5F7FA_46%,#F9EFE5_100%)] text-ink">
+          {/* Ultra-light CAD blueprint grid pattern (pure CSS, zero image download, instant render) */}
+          <div
             aria-hidden="true"
-            decoding="async"
-            fetchPriority="high"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(45,95,168,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(45,95,168,0.06)_1px,transparent_1px)] bg-[size:36px_36px]"
+          />
+          {/* Subtle architectural light framing matching left cobalt card & right warm CTA card */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(45,95,168,0.14)_0%,transparent_70%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.34)_0%,rgba(255,255,255,0.18)_55%,rgba(255,255,255,0.10)_100%)]"
+            className="pointer-events-none absolute -bottom-24 -right-20 h-96 w-96 rounded-full bg-[radial-gradient(circle,rgba(212,101,32,0.15)_0%,transparent_70%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[24%] top-0 h-full w-px rotate-12 bg-[linear-gradient(to_bottom,transparent,rgba(45,95,168,0.10),transparent)]"
           />
 
-          <div className="ir-container relative z-10 py-8 sm:py-10 md:py-14">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_325px] lg:items-center">
+          <div className="ir-container relative z-10 py-8 sm:py-10 md:py-12">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_288px] lg:items-center xl:grid-cols-[minmax(0,1fr)_316px]">
               <div className="min-w-0">
-                {/* Crisp solid white text block so every line is razor-sharp over the 70% workshop photo */}
-                <div className="w-full max-w-2xl rounded-[12px] border border-[#DCE0E5] bg-white px-4 py-4 shadow-[0_4px_0_-1px_#D2D8DF,0_14px_30px_-10px_rgba(0,0,0,0.22)] sm:inline-block sm:w-auto sm:px-6 sm:py-5">
-                  <div className="mb-2.5 inline-flex items-center gap-2 rounded-[6px] border border-[#DCE4EF] bg-[#EEF3FA] px-3 py-1 text-[12px] font-semibold tracking-wide text-[#2D5FA8]">
+                {/* Headline block sits directly on the clean architectural CAD hero backdrop */}
+                <div className="max-w-2xl">
+                  <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#C7D7EE] bg-[#E8F0FC] px-3 py-0.5 text-[12px] font-semibold tracking-wide text-[#245091]">
                     <span>Belagavi&apos;s B2B Industrial Marketplace</span>
                   </div>
-                  <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-[#D46520] sm:text-[32px] md:text-[36px]">
-                    Find industrial workshops in Belagavi
+                  <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-[#111827] sm:text-[32px] md:text-[36px]">
+                    Find industrial workshops in <span className="text-[#D46520]">Belagavi</span>
                   </h1>
-                  <p className="mt-1.5 text-sm font-medium text-[#2C3640] md:text-base">
+                  <p className="mt-1.5 text-sm font-medium text-[#334155] md:text-base">
                     Search by machine, category or zone. Contact vendors directly on WhatsApp.
                   </p>
                   {vendorIndex.length > 0 && (
-                    <p className="mt-2.5 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-semibold text-[#1E252D] tabular-nums">
-                      <span>{vendorIndex.length} active workshops</span>
-                      <span aria-hidden="true" className="text-[#9AA4B0]">•</span>
-                      <span>{Object.keys(zoneCounts).length} industrial zones</span>
-                      <span aria-hidden="true" className="text-[#9AA4B0]">•</span>
-                      <span>{categories.length} categories</span>
-                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold tabular-nums">
+                      <span className="inline-flex items-center rounded-full border border-[#C4D6EE] bg-[#E9F1FC] px-2.5 py-0.5 text-[#245091]">
+                        {vendorIndex.length} active workshops
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-[#BBDCCC] bg-[#E6F4EE] px-2.5 py-0.5 text-[#146548]">
+                        {Object.keys(zoneCounts).length} industrial zones
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-[#EBCBB4] bg-[#FBF0E6] px-2.5 py-0.5 text-[#B45314]">
+                        {categories.length} categories
+                      </span>
+                    </div>
                   )}
                 </div>
 
-                {/* Search scope tabs — color-coordinated per scope */}
-                <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-t-[10px] border border-b-0 border-[#C6D2E0] bg-[#E8EEF5] p-1.5 sm:inline-flex sm:max-w-full sm:flex-wrap" role="tablist" aria-label="Search type">
+                {/* Search scope tabs — clean 2×2 on mobile, single segmented row on tablet/laptop */}
+                <div
+                  className="mt-5 grid grid-cols-2 gap-1.5 rounded-t-[12px] border border-b-0 border-[#C6D2E0] bg-[#E8EEF5] p-1.5 sm:inline-flex sm:max-w-full sm:flex-nowrap sm:gap-1"
+                  role="tablist"
+                  aria-label="Search type"
+                >
                   {SEARCH_SCOPES.map((s) => {
                     const selected = scope === s.id;
                     const activeClasses =
@@ -354,7 +367,7 @@ function HomePage() {
                         aria-selected={selected}
                         onClick={() => setScope(s.id)}
                         className={cn(
-                          "inline-flex min-h-[38px] items-center gap-1.5 rounded-[7px] border px-3.5 text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap",
+                          "inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap sm:min-h-[38px] sm:justify-start sm:px-3.5",
                           selected
                             ? activeClasses
                             : "border-transparent text-[#465363] hover:bg-white/75 hover:text-[#1E252D]",
@@ -367,23 +380,41 @@ function HomePage() {
                   })}
                 </div>
 
+                {/* Responsive search dock:
+                    - Mobile: Search wide on top, Category + Zone side-by-side, full-width Search CTA
+                    - Laptop (1024px): Search wide on top, Category + Zone + CTA balanced on row 2
+                    - Wide desktop (1280px+): Single spacious horizontal bar */}
                 <form
                   onSubmit={onSearch}
                   className={cn(
-                    "grid grid-cols-1 gap-2 rounded-b-[12px] border border-[#C6D2E0] bg-[#F7F9FC] p-2.5 text-ink shadow-[0_4px_0_-1px_#CED8E5,0_16px_32px_-12px_rgba(45,95,168,0.18)] sm:grid-cols-2 sm:rounded-tr-[12px]",
+                    "grid grid-cols-2 gap-2.5 rounded-b-[12px] border border-[#C6D2E0] bg-[#F7F9FC] p-3 text-ink shadow-[0_4px_0_-1px_#CED8E5,0_16px_32px_-12px_rgba(45,95,168,0.18)] sm:rounded-tr-[12px]",
                     scope === "workshops"
-                      ? "lg:grid-cols-[1fr_1.5fr_1fr_auto]"
-                      : "lg:grid-cols-[1.8fr_1fr_auto]",
+                      ? "xl:grid-cols-[minmax(0,2fr)_minmax(152px,0.95fr)_minmax(132px,0.8fr)_auto]"
+                      : "xl:grid-cols-[minmax(0,2.2fr)_minmax(156px,0.9fr)_auto]",
                   )}
                   role="search"
                   aria-label="Hero marketplace search"
                 >
+                  <div className="order-1 col-span-2 min-w-0 xl:col-span-1">
+                    <SmartSearchInput
+                      value={keyword}
+                      onChange={setKeyword}
+                      onSubmitKeyword={(term) => onSearch(undefined, term)}
+                      categories={categories}
+                      zones={BELAGAVI_HUBS}
+                      scope={scope}
+                      placeholder={activeScope.placeholder}
+                      ariaLabel={activeScope.placeholder}
+                      inputClassName="min-h-[48px] rounded-[7px] border border-[#BFCBDD] bg-white text-base md:text-sm hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:ring-2 focus:ring-[#2D5FA8]/25 xl:min-h-[46px]"
+                    />
+                  </div>
+
                   {scope === "workshops" && (
                     <select
                       value={categorySlug}
                       onChange={(e) => setCategorySlug(e.target.value)}
                       aria-label="Category"
-                      className="min-h-[46px] rounded-[6px] border border-[#BFCBDD] bg-white px-3 text-base font-medium text-[#1E252D] transition-colors hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:outline-none focus:ring-2 focus:ring-[#2D5FA8]/25 md:text-sm"
+                      className="order-2 col-span-1 min-h-[46px] min-w-0 rounded-[7px] border border-[#BFCBDD] bg-white px-2.5 text-sm font-medium text-[#1E252D] transition-colors hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:outline-none focus:ring-2 focus:ring-[#2D5FA8]/25 sm:px-3"
                     >
                       <option value="all">All categories</option>
                       {categories.map((c) => (
@@ -394,25 +425,16 @@ function HomePage() {
                     </select>
                   )}
 
-                  <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                    <SmartSearchInput
-                      value={keyword}
-                      onChange={setKeyword}
-                      onSubmitKeyword={(term) => onSearch(undefined, term)}
-                      categories={categories}
-                      zones={BELAGAVI_HUBS}
-                      scope={scope}
-                      placeholder={activeScope.placeholder}
-                      ariaLabel={activeScope.placeholder}
-                      inputClassName="min-h-[46px] rounded-[6px] border border-[#BFCBDD] bg-white text-base md:text-sm hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:ring-2 focus:ring-[#2D5FA8]/25"
-                    />
-                  </div>
-
                   <select
                     value={zone}
                     onChange={(e) => setZone(e.target.value)}
                     aria-label="Zone"
-                    className="min-h-[46px] rounded-[6px] border border-[#BFCBDD] bg-white px-3 text-base font-medium text-[#1E252D] transition-colors hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:outline-none focus:ring-2 focus:ring-[#2D5FA8]/25 md:text-sm"
+                    className={cn(
+                      "min-h-[46px] min-w-0 rounded-[7px] border border-[#BFCBDD] bg-white px-2.5 text-sm font-medium text-[#1E252D] transition-colors hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:outline-none focus:ring-2 focus:ring-[#2D5FA8]/25 sm:px-3",
+                      scope === "workshops"
+                        ? "order-3 col-span-1"
+                        : "order-2 col-span-2 sm:col-span-1 xl:col-span-1",
+                    )}
                   >
                     <option value="all">All zones</option>
                     {BELAGAVI_HUBS.map((z) => (
@@ -422,38 +444,60 @@ function HomePage() {
                     ))}
                   </select>
 
-                  <Button type="submit" size="lg" className="min-h-[46px] px-6">
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className={cn(
+                      "min-h-[48px] px-6 xl:min-h-[46px]",
+                      scope === "workshops"
+                        ? "order-4 col-span-2 xl:col-span-1"
+                        : "order-3 col-span-2 sm:col-span-1 xl:col-span-1",
+                    )}
+                  >
                     <Search className="h-4 w-4" aria-hidden="true" />
                     Search
                   </Button>
                 </form>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
-                  <span className="rounded-full border border-[#DCE0E5] bg-white px-3 py-1 font-bold text-[#1E252D] shadow-[0_2px_0_#D2D8DF]">
+                  <span className="rounded-full border border-[#243A57] bg-[#1F3552] px-3 py-1 font-bold text-white shadow-[0_2px_0_#142338]">
                     Popular:
                   </span>
-                  {POPULAR_SEARCHES.map((item) => (
-                    <Link
-                      key={item.category}
-                      to="/browse"
-                      search={{ category: item.category } as never}
-                      className="rounded-full border border-[#CFD6DF] bg-white px-3 py-1 font-semibold text-[#2C3640] shadow-[0_2px_0_#D2D8DF] transition-all hover:-translate-y-[1px] hover:border-[#2D5FA8] hover:text-[#2D5FA8]"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
+                  {POPULAR_SEARCHES.map((item, idx) => {
+                    const chipTone = [
+                      "border-[#BDD2EE] bg-[#EDF3FC] text-[#245091] shadow-[0_2px_0_#C2D4EC] hover:border-[#2D5FA8] hover:bg-[#E1ECFA]",
+                      "border-[#EBC8AE] bg-[#FDF2E8] text-[#B45314] shadow-[0_2px_0_#E6C5AC] hover:border-[#D46520] hover:bg-[#F9E6D6]",
+                      "border-[#B9DCCB] bg-[#E8F5EE] text-[#146548] shadow-[0_2px_0_#BCDAC9] hover:border-[#197A58] hover:bg-[#D9EFE3]",
+                      "border-[#B4D8DD] bg-[#E6F3F5] text-[#155D67] shadow-[0_2px_0_#B7D6DA] hover:border-[#1B717D] hover:bg-[#D8ECEF]",
+                      "border-[#C8C9E8] bg-[#EEF0FA] text-[#3F4278] shadow-[0_2px_0_#CACCE5] hover:border-[#4C4F8C] hover:bg-[#E2E4F6]",
+                      "border-[#E0C7B0] bg-[#F7EFE7] text-[#834B1D] shadow-[0_2px_0_#DDC6B0] hover:border-[#9E5B24] hover:bg-[#EFE2D5]",
+                    ][idx % 6];
+                    return (
+                      <Link
+                        key={item.category}
+                        to="/browse"
+                        search={{ category: item.category } as never}
+                        className={cn(
+                          "rounded-full border px-3 py-1 font-semibold transition-all hover:-translate-y-[1px]",
+                          chipTone,
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Side panel: Post requirement (3D tilted card with orange cube) */}
-              <div className="ir-3d-panel ir-3d-panel-tilt rounded-[14px] p-6">
+              {/* Side panel: Post requirement (warm pearl-apricot 3D card matching orange CTA) */}
+              <div className="ir-3d-panel-tilt rounded-[14px] border border-[#E5C6AC] bg-[linear-gradient(160deg,#FFFDF9_0%,#FBF0E4_62%,#F6E6D6_100%)] p-6 shadow-[0_5px_0_-1px_#DDBB9E,0_20px_38px_-12px_rgba(34,24,14,0.24)] transition-transform duration-200">
                 <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[10px] ir-3d-cube-orange">
                   <FilePlus2 className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h2 className="font-display text-lg font-bold text-ink">
+                <h2 className="font-display text-lg font-bold text-[#2B2018]">
                   Can&apos;t find it?
                 </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-text">
+                <p className="mt-1.5 text-sm leading-relaxed text-[#5C493A]">
                   Tell us your job, material or quantity and let relevant Belagavi workshops quote you directly.
                 </p>
                 <Button asChild variant="action" size="touch" className="mt-4 w-full">
@@ -799,8 +843,12 @@ function HomePage() {
                   <th className="px-3 py-3 font-display text-sm font-semibold text-ink sm:px-4 sm:text-base">
                     Free <span className="block font-bold text-primary tabular-nums sm:ml-1 sm:inline">₹0</span>
                   </th>
-                  <th className="border-l border-border bg-premium-bg/50 px-3 py-3 font-display text-sm font-semibold text-premium sm:px-4 sm:text-base">
-                    Premium <span className="block font-bold tabular-nums sm:ml-1 sm:inline">₹4,000/yr</span>
+                  <th className="border-l border-[#E6CBB3] bg-[linear-gradient(180deg,#FDF3E9_0%,#F8E7D6_100%)] px-3 py-3 font-display text-sm font-semibold text-[#A4480F] sm:px-4 sm:text-base">
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>Premium</span>
+                      <span className="rounded-full bg-[#D46520] px-2 py-0.5 text-[11px] font-bold text-white">Popular</span>
+                    </span>
+                    <span className="block font-bold tabular-nums sm:ml-1.5 sm:inline">₹4,000/yr</span>
                   </th>
                 </tr>
               </thead>
@@ -817,7 +865,7 @@ function HomePage() {
                     premium: "Upon document check*",
                   },
                 ].map((row) => (
-                  <tr key={row.label}>
+                  <tr key={row.label} className="transition-colors hover:bg-[#F7F9FC]">
                     <th scope="row" className="px-3 py-2.5 font-medium text-ink sm:px-4 sm:py-3">
                       {row.label}
                     </th>
@@ -848,22 +896,30 @@ function HomePage() {
         </section>
 
         {/* ─── SLIM "WHY INDUSTRYRESOURCE" STRIP ──────────────────────────── */}
-        <section className="border-t border-[#E2E6EB] bg-[#F8F9FB] py-5">
-          <div className="ir-container grid gap-4 text-sm text-muted-text sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-center gap-2.5 font-medium text-ink">
-              <Wrench className="h-4 w-4 shrink-0 text-[#2D5FA8]" aria-hidden="true" />
+        <section className="border-t border-[#E2E6EB] bg-[#F8F9FB] py-6">
+          <div className="ir-container grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <div className="ir-3d-card flex items-center gap-3 rounded-[10px] px-3.5 py-3 font-medium text-ink">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#EBF2FC] text-[#2D5FA8]">
+                <Wrench className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Machine-level spec plates</span>
             </div>
-            <div className="flex items-center gap-2.5 font-medium text-ink">
-              <MessageCircle className="h-4 w-4 shrink-0 text-[#197A58]" aria-hidden="true" />
+            <div className="ir-3d-card flex items-center gap-3 rounded-[10px] px-3.5 py-3 font-medium text-ink">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#E6F4EE] text-[#197A58]">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Direct WhatsApp connect</span>
             </div>
-            <div className="flex items-center gap-2.5 font-medium text-ink">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1B717D]" aria-hidden="true" />
+            <div className="ir-3d-card flex items-center gap-3 rounded-[10px] px-3.5 py-3 font-medium text-ink">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#E6F3F5] text-[#1B717D]">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Zone-level Belagavi coverage</span>
             </div>
-            <div className="flex items-center gap-2.5 font-medium text-ink">
-              <Languages className="h-4 w-4 shrink-0 text-[#4C4F8C]" aria-hidden="true" />
+            <div className="ir-3d-card flex items-center gap-3 rounded-[10px] px-3.5 py-3 font-medium text-ink">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] bg-[#EEF0FA] text-[#4C4F8C]">
+                <Languages className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>English, ಕನ್ನಡ, हिंदी, मराठी</span>
             </div>
           </div>

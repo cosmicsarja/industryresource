@@ -60,6 +60,7 @@ export function VendorCard({
           height={300}
           className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           loading="lazy"
+          decoding="async"
         />
       ) : (
         <>
@@ -70,6 +71,7 @@ export function VendorCard({
             height={300}
             className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             loading="lazy"
+            decoding="async"
           />
           <span className="absolute bottom-2 right-2 rounded-[4px] border border-border bg-surface px-1.5 py-0.5 text-[11px] font-medium leading-tight text-muted-text">
             {artwork.label} illustration

@@ -87,8 +87,8 @@ export function RequirementTableRow({
 }) {
   const zone = r.zone_preference ? `${r.zone_preference}${r.city ? `, ${r.city}` : ""}` : r.city || "Belagavi";
   return (
-    <tr className="border-t border-border transition-colors hover:bg-page">
-      <td className="px-4 py-3 align-top">
+    <tr className="border-t border-border transition-colors hover:bg-[#F5F8FC]">
+      <td className="px-4 py-3.5 align-top">
         <div className="flex items-start gap-2">
           <div className="min-w-0">
             <div className="font-semibold text-ink line-clamp-1">{r.title}</div>
@@ -101,7 +101,15 @@ export function RequirementTableRow({
           )}
         </div>
       </td>
-      <td className="px-4 py-3 align-top text-sm text-ink whitespace-nowrap">{r.category?.name ?? "—"}</td>
+      <td className="px-4 py-3.5 align-top text-sm whitespace-nowrap">
+        {r.category?.name ? (
+          <span className="inline-flex rounded-full border border-[#D4DFEE] bg-[#EEF3FA] px-2.5 py-0.5 text-[12.5px] font-semibold text-[#245091]">
+            {r.category.name}
+          </span>
+        ) : (
+          <span className="text-muted-text">—</span>
+        )}
+      </td>
       <td className="px-4 py-3 align-top text-sm text-muted-text whitespace-nowrap">
         <span className="inline-flex items-center gap-1">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

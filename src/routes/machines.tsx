@@ -227,7 +227,7 @@ function MachinesPage() {
     <div className="flex min-h-screen flex-col bg-page">
       <Navbar />
 
-      <section className="border-b border-[#D8D1C9] bg-[linear-gradient(130deg,#EBE6E0_0%,#F4F1ED_52%,#E8E2DC_100%)] py-7">
+      <section className="ir-cad-banner py-7">
         <div className="ir-container">
           <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Machines" }]} className="mb-2" />
           <div className="flex flex-wrap items-end justify-between gap-4">

@@ -388,6 +388,16 @@
   box-shadow: var(--shadow-3d-panel);
 }
 
+/* Instant-loading architectural CAD banner for directory & onboarding pages */
+.ir-cad-banner {
+  background:
+    linear-gradient(to right, rgba(45, 95, 168, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 95, 168, 0.055) 1px, transparent 1px),
+    linear-gradient(115deg, #E8EFF7 0%, #F6F8FA 52%, #F9EFE6 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  border-bottom: 1px solid #D5DCE6;
+}
+
 /* Reserve space below main content on mobile so sticky bottom bar never covers it */
 .ir-mobile-bottom-pad {
   padding-bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 16px);

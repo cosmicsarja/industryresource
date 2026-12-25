@@ -102,21 +102,21 @@ export function Navbar() {
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-40 w-full border-b border-[#DCE0E5] bg-white text-ink shadow-[0_2px_10px_-4px_rgba(24,32,38,0.10)]">
+      <header className="sticky top-0 z-40 w-full border-b border-[#D2DAE5] bg-white text-ink shadow-[0_3px_12px_-4px_rgba(24,38,58,0.10)]">
         {/* ─── DESKTOP UTILITY ROW ────────────────────────────────────────── */}
-        <div className="hidden border-b border-[#E7EAEE] bg-[#F5F6F8] md:block">
+        <div className="hidden border-b border-[#E1E7F0] bg-[#F3F6FA] md:block">
           <div className="ir-container flex h-9 items-center justify-between gap-4 text-[13px] text-muted-text">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-primary cursor-pointer"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2 font-medium text-[#2C3A4D] transition-colors hover:bg-white hover:text-[#2D5FA8] cursor-pointer"
                     aria-label="Select city"
                   >
-                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <MapPin className="h-3.5 w-3.5 text-[#2D5FA8]" aria-hidden="true" />
                     <span>{city}</span>
-                    <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                    <ChevronDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-44">
@@ -138,18 +138,18 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <span className="text-border" aria-hidden="true">|</span>
+              <span className="h-3.5 w-px bg-[#CFD8E4]" aria-hidden="true" />
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-primary cursor-pointer"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2 font-medium text-[#2C3A4D] transition-colors hover:bg-white hover:text-[#2D5FA8] cursor-pointer"
                     aria-label="Select language"
                   >
-                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Globe className="h-3.5 w-3.5 text-[#4C4F8C]" aria-hidden="true" />
                     <span>{currentLang.label}</span>
-                    <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+                    <ChevronDown className="h-3 w-3 opacity-70" aria-hidden="true" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-40">
@@ -162,35 +162,35 @@ export function Navbar() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <span className="text-border" aria-hidden="true">|</span>
+
+              <span className="h-3.5 w-px bg-[#CFD8E4]" aria-hidden="true" />
 
               <a
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-medium text-ink transition-colors hover:text-primary hover:underline"
+                className="inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2 font-medium text-[#2C3A4D] transition-colors hover:bg-white hover:text-[#D46520]"
                 aria-label={`Follow IndustryResource on Instagram (${INSTAGRAM_HANDLE})`}
               >
-                <InstagramIcon className="h-3.5 w-3.5 text-[#E98135]" />
+                <InstagramIcon className="h-3.5 w-3.5 text-[#D46520]" />
                 <span>Instagram</span>
               </a>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2.5">
               {myVendor ? (
                 <>
                   <Link
                     to="/vendor/$slug"
                     params={{ slug: myVendor.slug }}
-                    className="inline-flex items-center gap-1.5 font-semibold text-ink hover:text-primary hover:underline"
+                    className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[#C4D6EE] bg-[#E9F1FC] px-2.5 text-[12.5px] font-semibold text-[#245091] transition-colors hover:bg-[#DCE9FA]"
                   >
-                    <Factory className="h-3.5 w-3.5" aria-hidden="true" />
+                    <Factory className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="max-w-[180px] truncate">{myVendor.business_name}</span>
                   </Link>
-                  <span className="text-border" aria-hidden="true">|</span>
                   <Link
                     to="/dashboard"
-                    className="font-medium text-ink hover:text-primary hover:underline"
+                    className="inline-flex h-7 items-center rounded-[5px] px-2 font-medium text-[#2C3A4D] transition-colors hover:bg-white hover:text-[#2D5FA8]"
                   >
                     Dashboard
                   </Link>
@@ -198,20 +198,20 @@ export function Navbar() {
               ) : (
                 <Link
                   to="/register-vendor"
-                  className="font-medium text-ink hover:text-primary hover:underline"
+                  className="inline-flex h-6 items-center rounded-full border border-[#EBCBB4] bg-[#FBF0E6] px-2.5 text-[12.5px] font-semibold text-[#B45314] transition-colors hover:bg-[#F7E3D2]"
                 >
                   {t("listBusiness")}
                 </Link>
               )}
 
-              <span className="text-border" aria-hidden="true">|</span>
+              <span className="h-3.5 w-px bg-[#CFD8E4]" aria-hidden="true" />
 
               {isAuthenticated ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 font-medium text-ink hover:text-primary hover:underline cursor-pointer"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2 font-medium text-[#2C3A4D] transition-colors hover:bg-white hover:text-[#2D5FA8] cursor-pointer"
                     >
                       <User className="h-3.5 w-3.5" aria-hidden="true" />
                       <span className="max-w-[140px] truncate">
@@ -290,16 +290,17 @@ export function Navbar() {
                 alt="IndustryResource"
                 width={38}
                 height={38}
-                className="h-9.5 w-9.5 rounded-[8px] border border-[#D4DADF] bg-white object-contain p-0.5 shadow-[0_3px_8px_-2px_rgba(24,32,38,0.14),inset_0_1px_0_rgba(255,255,255,1)]"
+                decoding="async"
+                className="h-9.5 w-9.5 rounded-[8px] border border-[#D4DADF] bg-white object-contain p-0.5 shadow-[0_2px_6px_-2px_rgba(24,38,58,0.14)]"
               />
-              <span className="font-display text-lg font-bold leading-none tracking-tight text-ink lg:text-xl">
+              <span className="font-display text-lg font-bold leading-none tracking-tight text-[#111827] lg:text-xl">
                 IndustryResource
               </span>
             </Link>
 
             <form
               onSubmit={handleSearch}
-              className="relative flex min-w-0 flex-1 items-stretch rounded-[8px] border border-[#CBD2D9] bg-white text-ink shadow-[0_3px_10px_-3px_rgba(24,32,38,0.10),inset_0_1px_0_rgba(255,255,255,1)]"
+              className="relative flex min-w-0 flex-1 items-stretch rounded-[8px] border border-[#C4D0E0] bg-white text-ink shadow-[0_3px_10px_-3px_rgba(45,95,168,0.12)] focus-within:border-[#2D5FA8] focus-within:ring-2 focus-within:ring-[#2D5FA8]/15"
               role="search"
               aria-label="Search workshops"
             >
@@ -310,7 +311,7 @@ export function Navbar() {
                 id="hdr-cat"
                 value={categorySlug}
                 onChange={(e) => setCategorySlug(e.target.value)}
-                className="hidden w-36 shrink-0 rounded-l-[4px] border-r border-border bg-page px-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary lg:block xl:w-44 xl:px-3"
+                className="hidden w-36 shrink-0 rounded-l-[7px] border-r border-[#D8E0EB] bg-[#F4F7FB] px-2.5 text-sm font-medium text-[#1F2A3A] focus:outline-none lg:block xl:w-44 xl:px-3"
               >
                 <option value="all">{t("allCategories")}</option>
                 {categories.map((c) => (
@@ -329,7 +330,7 @@ export function Navbar() {
                 zones={zones}
                 placeholder={t("searchPlaceholder")}
                 ariaLabel="Search workshops, machines or zones"
-                inputClassName="h-10 rounded-l-[4px] lg:rounded-none text-sm focus:ring-2 focus:ring-inset focus:ring-primary"
+                inputClassName="h-10 rounded-l-[7px] lg:rounded-none text-sm focus:ring-0"
                 showShortcutHint
                 enableGlobalSlash
               />
@@ -341,7 +342,7 @@ export function Navbar() {
                 id="hdr-zone"
                 value={zone}
                 onChange={(e) => setZone(e.target.value)}
-                className="hidden w-36 shrink-0 border-l border-border bg-page px-2.5 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary xl:block xl:w-40 xl:px-3"
+                className="hidden w-36 shrink-0 border-l border-[#D8E0EB] bg-[#F4F7FB] px-2.5 text-sm font-medium text-[#1F2A3A] focus:outline-none xl:block xl:w-40 xl:px-3"
               >
                 <option value="all">{t("allZones")}</option>
                 {zones
@@ -355,7 +356,7 @@ export function Navbar() {
 
               <button
                 type="submit"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-r-[7px] bg-[linear-gradient(180deg,#635C56_0%,#4D4742_100%)] px-3.5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all hover:brightness-105 active:translate-y-px cursor-pointer lg:px-4"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-r-[7px] bg-[linear-gradient(180deg,#4277C4_0%,#2D5FA8_100%)] px-3.5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:brightness-105 active:translate-y-px cursor-pointer lg:px-4"
                 aria-label="Search"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
@@ -372,20 +373,34 @@ export function Navbar() {
         {/* ─── DESKTOP NAV ROW ────────────────────────────────────────────── */}
         <nav
           aria-label="Primary navigation"
-          className="hidden border-t border-[#EAEDF1] bg-white text-ink md:block"
+          className="hidden border-t border-[#E4E9F0] bg-[#FAFBFD] text-ink md:block"
         >
           <div className="ir-container flex h-12 items-center gap-1.5 py-1.5">
             {navItems.map((item) => {
               const active = isActive(item.to);
+              const tone =
+                item.to === "/browse"
+                  ? active
+                    ? "border-[#A9C2E6] bg-[#EAF1FC] text-[#245091] shadow-[0_2px_0_#C2D4EC]"
+                    : "hover:border-[#CFDCEE] hover:bg-[#F1F6FC] hover:text-[#245091]"
+                  : item.to === "/machines"
+                    ? active
+                      ? "border-[#BBBDE0] bg-[#EEF0FA] text-[#3F4278] shadow-[0_2px_0_#CACCE5]"
+                      : "hover:border-[#D2D3EA] hover:bg-[#F3F4FB] hover:text-[#3F4278]"
+                    : item.to === "/materials"
+                      ? active
+                        ? "border-[#DEC1A6] bg-[#F8F0E8] text-[#834B1D] shadow-[0_2px_0_#E3CCB6]"
+                        : "hover:border-[#E6D1BC] hover:bg-[#FAF4EE] hover:text-[#834B1D]"
+                      : active
+                        ? "border-[#EAC0A4] bg-[#FDF1E8] text-[#B45314] shadow-[0_2px_0_#ECCBB4]"
+                        : "hover:border-[#EED2BE] hover:bg-[#FEF5EE] hover:text-[#B45314]";
               return (
                 <Link
                   key={item.to}
                   to={item.to}
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[7px] px-3.5 text-sm font-semibold transition-all lg:px-4",
-                    active
-                      ? "border border-[#D5BFB0] bg-[linear-gradient(180deg,#FBF2EB_0%,#F2E4D8_100%)] text-[#9E4512] shadow-[0_2px_0_#D8C4B4,0_4px_10px_-4px_rgba(212,101,32,0.16),inset_0_1px_0_rgba(255,255,255,0.9)]"
-                      : "border border-transparent text-[#38322D] hover:border-[#DCD4CC] hover:bg-white hover:text-[#B55318] hover:shadow-[0_2px_0_#DDD5CC,0_4px_8px_-4px_rgba(34,29,25,0.08)]",
+                    "inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[7px] border px-3.5 text-sm font-semibold transition-all lg:px-4",
+                    active ? tone : cn("border-transparent text-[#2C3A4D]", tone),
                   )}
                 >
                   <item.icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.1 : 1.75} aria-hidden="true" />
@@ -394,11 +409,17 @@ export function Navbar() {
               );
             })}
 
-            <div className="ml-auto hidden items-center gap-4 whitespace-nowrap text-[13px] lg:flex">
-              <Link to="/machines/new" className="font-medium text-link hover:underline">
+            <div className="ml-auto hidden items-center gap-2 whitespace-nowrap text-[12.5px] lg:flex">
+              <Link
+                to="/machines/new"
+                className="inline-flex h-8 items-center rounded-[6px] border border-[#D4D6EC] bg-white px-3 font-semibold text-[#3F4278] shadow-[0_1px_0_#DCE0EE] transition-colors hover:border-[#4C4F8C] hover:bg-[#F2F3FA]"
+              >
                 Sell a machine
               </Link>
-              <Link to="/materials/new" className="font-medium text-link hover:underline">
+              <Link
+                to="/materials/new"
+                className="inline-flex h-8 items-center rounded-[6px] border border-[#E5CEB8] bg-white px-3 font-semibold text-[#8A4E1D] shadow-[0_1px_0_#E8D5C2] transition-colors hover:border-[#9E5B24] hover:bg-[#FAF2EA]"
+              >
                 Sell material
               </Link>
             </div>
@@ -454,7 +475,7 @@ export function Navbar() {
           </div>
 
           <form onSubmit={handleSearch} className="px-4 pb-3" role="search" aria-label="Search workshops">
-            <div className="flex rounded-[8px] border border-[#D4DCE6] bg-white text-ink shadow-[0_3px_10px_-3px_rgba(15,23,42,0.1)]">
+            <div className="flex rounded-[8px] border border-[#C4D0E0] bg-white text-ink shadow-[0_3px_10px_-3px_rgba(45,95,168,0.12)] focus-within:border-[#2D5FA8]">
               <SmartSearchInput
                 value={keyword}
                 onChange={setKeyword}
@@ -464,11 +485,11 @@ export function Navbar() {
                 zones={zones}
                 placeholder={t("searchPlaceholder")}
                 ariaLabel="Search workshops, machines or zones"
-                inputClassName="min-h-[44px] rounded-l-[8px] text-base"
+                inputClassName="min-h-[44px] rounded-l-[7px] text-base"
               />
               <button
                 type="submit"
-                className="grid min-h-[44px] w-12 shrink-0 place-items-center rounded-r-[7px] bg-[linear-gradient(180deg,#635C56_0%,#4D4742_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all hover:brightness-105 active:translate-y-px cursor-pointer"
+                className="grid min-h-[44px] w-12 shrink-0 place-items-center rounded-r-[7px] bg-[linear-gradient(180deg,#4277C4_0%,#2D5FA8_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:brightness-105 active:translate-y-px cursor-pointer"
                 aria-label="Search"
               >
                 <Search className="h-5 w-5" aria-hidden="true" />
