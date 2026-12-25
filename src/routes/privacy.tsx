@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/components/floating-instagram";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -43,9 +44,14 @@ function PrivacyPage() {
           </p>
           <h2 className="font-display text-lg font-semibold text-ink pt-2">3. Contact</h2>
           <p className="text-sm text-ink leading-relaxed">
-            For data access or deletion requests, email{" "}
-            <a href="mailto:admin@industryresource.in" className="text-link hover:underline">
-              admin@industryresource.in
+            For data access or deletion requests, reach us on Instagram at{" "}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link hover:underline"
+            >
+              {INSTAGRAM_HANDLE}
             </a>
             .
           </p>

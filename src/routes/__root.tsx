@@ -12,6 +12,7 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { LanguageProvider, useLanguage } from "@/lib/i18n";
+import { FloatingInstagram } from "@/components/floating-instagram";
 
 const SITE_URL = "https://www.industryresource.in";
 
@@ -119,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-        { name: "theme-color", content: "#0E3A66" },
+        { name: "theme-color", content: "#EFECE9" },
         { title: "IndustryResource — B2B Industrial Marketplace in Belagavi" },
         {
           name: "description",
@@ -239,6 +240,7 @@ function RootComponent() {
       <LanguageProvider>
         <ScriptFontLoader />
         <Outlet />
+        <FloatingInstagram />
         <Toaster
           position="top-right"
           toastOptions={{

@@ -317,10 +317,10 @@ function BrowsePage() {
     <div className="flex min-h-screen flex-col bg-page">
       <Navbar />
 
-      <div className="border-b border-border bg-surface">
-        <div className="ir-container py-5">
+      <div className="border-b border-[#D8D1C9] bg-[linear-gradient(130deg,#EBE6E0_0%,#F4F1ED_52%,#E8E2DC_100%)]">
+        <div className="ir-container py-6">
           <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Workshops" }]} />
-          <h1 className="mt-2 font-display text-[24px] font-bold text-primary md:text-[28px]">
+          <h1 className="mt-2 font-display text-[24px] font-bold text-ink md:text-[28px]">
             Browse industrial workshops
           </h1>
           <form
@@ -357,8 +357,8 @@ function BrowsePage() {
       <div className="ir-container flex flex-1 gap-6 py-6">
         {/* Desktop left filter sidebar */}
         <aside className="hidden w-64 shrink-0 lg:block">
-          <div className="sticky top-[164px] rounded-[6px] border border-border bg-surface p-4">
-            <h2 className="mb-4 border-b border-border pb-2 font-display text-base font-bold text-primary">
+          <div className="ir-3d-surface-static sticky top-[164px] rounded-[10px] p-4">
+            <h2 className="mb-4 border-b border-border pb-2 font-display text-base font-bold text-ink">
               Filters
             </h2>
             {filterForm}

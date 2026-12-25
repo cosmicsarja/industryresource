@@ -258,10 +258,10 @@ function RegisterVendorPage() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <header className="border-b border-primary-hover bg-primary text-primary-foreground">
+      <header className="border-b border-[#D8D1C9] bg-[linear-gradient(130deg,#EBE6E0_0%,#F4F1ED_52%,#E8E2DC_100%)]">
         <div className="ir-container py-8">
-          <h1 className="font-display text-2xl font-bold text-primary-foreground md:text-3xl">List your business</h1>
-          <p className="mt-1 text-sm text-footer-foreground">Reach industrial buyers across Belagavi. Free to start.</p>
+          <h1 className="font-display text-2xl font-bold text-ink md:text-3xl">List your business</h1>
+          <p className="mt-1 text-sm text-muted-text">Reach industrial buyers across Belagavi. Free to start.</p>
         </div>
       </header>
 

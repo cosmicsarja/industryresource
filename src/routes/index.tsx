@@ -293,31 +293,59 @@ function HomePage() {
             }),
           }}
         />
-        {/* ─── 1. COMPACT SOLID SEARCH HERO ───────────────────────────────── */}
-        <section className="border-b border-primary-hover bg-primary text-primary-foreground">
-          <div className="ir-container py-6 md:py-8">
-            <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-center">
-              <div>
-                <h1 className="font-display text-[26px] font-bold leading-tight text-primary-foreground sm:text-[30px] md:text-[36px]">
-                  Find industrial workshops in Belagavi
-                </h1>
-                <p className="mt-1.5 text-sm text-footer-foreground md:text-base">
-                  Search by machine, category or zone. Contact vendors directly on WhatsApp.
-                </p>
-                {vendorIndex.length > 0 && (
-                  <p className="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium text-primary-foreground/90 tabular-nums">
-                    <span>{vendorIndex.length} active workshops</span>
-                    <span aria-hidden="true" className="text-white/40">•</span>
-                    <span>{Object.keys(zoneCounts).length} industrial zones</span>
-                    <span aria-hidden="true" className="text-white/40">•</span>
-                    <span>{categories.length} categories</span>
-                  </p>
-                )}
+        {/* ─── 1. CLEAN PROFESSIONAL B2B HERO ─────────────────────────────── */}
+        <section className="ir-3d-stage relative overflow-hidden border-b border-[#DCE0E5] bg-white text-ink">
+          {/* Subtle workshop image blended cleanly behind crisp white fade (no dark wall, no glass look) */}
+          <img
+            src="/hero-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            fetchPriority="high"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-70"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(255,255,255,0.34)_0%,rgba(255,255,255,0.18)_55%,rgba(255,255,255,0.10)_100%)]"
+          />
 
-                {/* Search scope tabs */}
-                <div className="mt-4 grid grid-cols-2 gap-1 rounded-t-[6px] border border-b-0 border-white/20 bg-primary-hover p-1 sm:inline-flex sm:max-w-full sm:flex-wrap" role="tablist" aria-label="Search type">
+          <div className="ir-container relative z-10 py-8 sm:py-10 md:py-14">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_325px] lg:items-center">
+              <div className="min-w-0">
+                {/* Crisp solid white text block so every line is razor-sharp over the 70% workshop photo */}
+                <div className="w-full max-w-2xl rounded-[12px] border border-[#DCE0E5] bg-white px-4 py-4 shadow-[0_4px_0_-1px_#D2D8DF,0_14px_30px_-10px_rgba(0,0,0,0.22)] sm:inline-block sm:w-auto sm:px-6 sm:py-5">
+                  <div className="mb-2.5 inline-flex items-center gap-2 rounded-[6px] border border-[#DCE4EF] bg-[#EEF3FA] px-3 py-1 text-[12px] font-semibold tracking-wide text-[#2D5FA8]">
+                    <span>Belagavi&apos;s B2B Industrial Marketplace</span>
+                  </div>
+                  <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-[#D46520] sm:text-[32px] md:text-[36px]">
+                    Find industrial workshops in Belagavi
+                  </h1>
+                  <p className="mt-1.5 text-sm font-medium text-[#2C3640] md:text-base">
+                    Search by machine, category or zone. Contact vendors directly on WhatsApp.
+                  </p>
+                  {vendorIndex.length > 0 && (
+                    <p className="mt-2.5 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-semibold text-[#1E252D] tabular-nums">
+                      <span>{vendorIndex.length} active workshops</span>
+                      <span aria-hidden="true" className="text-[#9AA4B0]">•</span>
+                      <span>{Object.keys(zoneCounts).length} industrial zones</span>
+                      <span aria-hidden="true" className="text-[#9AA4B0]">•</span>
+                      <span>{categories.length} categories</span>
+                    </p>
+                  )}
+                </div>
+
+                {/* Search scope tabs — color-coordinated per scope */}
+                <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-t-[10px] border border-b-0 border-[#C6D2E0] bg-[#E8EEF5] p-1.5 sm:inline-flex sm:max-w-full sm:flex-wrap" role="tablist" aria-label="Search type">
                   {SEARCH_SCOPES.map((s) => {
                     const selected = scope === s.id;
+                    const activeClasses =
+                      s.id === "workshops"
+                        ? "border-[#A9C2E6] bg-[#FFFFFF] text-[#2D5FA8] shadow-[0_2px_0_#C2D4EC]"
+                        : s.id === "machines"
+                          ? "border-[#BBBDE0] bg-[#FFFFFF] text-[#4C4F8C] shadow-[0_2px_0_#CCCEE8]"
+                          : s.id === "materials"
+                            ? "border-[#DEC1A6] bg-[#FFFFFF] text-[#9E5B24] shadow-[0_2px_0_#E3CCB6]"
+                            : "border-[#EAC0A4] bg-[#FFFFFF] text-[#D46520] shadow-[0_2px_0_#ECCBB4]";
                     return (
                       <button
                         key={s.id}
@@ -326,10 +354,10 @@ function HomePage() {
                         aria-selected={selected}
                         onClick={() => setScope(s.id)}
                         className={cn(
-                          "inline-flex min-h-[36px] items-center gap-1.5 rounded-[4px] px-3 text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap",
+                          "inline-flex min-h-[38px] items-center gap-1.5 rounded-[7px] border px-3.5 text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap",
                           selected
-                            ? "bg-surface text-primary"
-                            : "text-footer-foreground hover:bg-white/10 hover:text-white",
+                            ? activeClasses
+                            : "border-transparent text-[#465363] hover:bg-white/75 hover:text-[#1E252D]",
                         )}
                       >
                         <s.icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
@@ -342,7 +370,7 @@ function HomePage() {
                 <form
                   onSubmit={onSearch}
                   className={cn(
-                    "grid grid-cols-1 gap-2 rounded-b-[6px] rounded-tr-[6px] border border-primary-hover bg-surface p-2 text-ink sm:grid-cols-2",
+                    "grid grid-cols-1 gap-2 rounded-b-[12px] border border-[#C6D2E0] bg-[#F7F9FC] p-2.5 text-ink shadow-[0_4px_0_-1px_#CED8E5,0_16px_32px_-12px_rgba(45,95,168,0.18)] sm:grid-cols-2 sm:rounded-tr-[12px]",
                     scope === "workshops"
                       ? "lg:grid-cols-[1fr_1.5fr_1fr_auto]"
                       : "lg:grid-cols-[1.8fr_1fr_auto]",
@@ -355,7 +383,7 @@ function HomePage() {
                       value={categorySlug}
                       onChange={(e) => setCategorySlug(e.target.value)}
                       aria-label="Category"
-                      className="min-h-[46px] rounded-[4px] border border-input-border bg-page px-3 text-base font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary md:text-sm"
+                      className="min-h-[46px] rounded-[6px] border border-[#BFCBDD] bg-white px-3 text-base font-medium text-[#1E252D] transition-colors hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:outline-none focus:ring-2 focus:ring-[#2D5FA8]/25 md:text-sm"
                     >
                       <option value="all">All categories</option>
                       {categories.map((c) => (
@@ -376,7 +404,7 @@ function HomePage() {
                       scope={scope}
                       placeholder={activeScope.placeholder}
                       ariaLabel={activeScope.placeholder}
-                      inputClassName="min-h-[46px] rounded-[4px] border border-input-border text-base md:text-sm focus:border-primary focus:ring-2 focus:ring-primary"
+                      inputClassName="min-h-[46px] rounded-[6px] border border-[#BFCBDD] bg-white text-base md:text-sm hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:ring-2 focus:ring-[#2D5FA8]/25"
                     />
                   </div>
 
@@ -384,7 +412,7 @@ function HomePage() {
                     value={zone}
                     onChange={(e) => setZone(e.target.value)}
                     aria-label="Zone"
-                    className="min-h-[46px] rounded-[4px] border border-input-border bg-page px-3 text-base font-medium text-ink focus:outline-none focus:ring-2 focus:ring-primary md:text-sm"
+                    className="min-h-[46px] rounded-[6px] border border-[#BFCBDD] bg-white px-3 text-base font-medium text-[#1E252D] transition-colors hover:border-[#2D5FA8] focus:border-[#2D5FA8] focus:outline-none focus:ring-2 focus:ring-[#2D5FA8]/25 md:text-sm"
                   >
                     <option value="all">All zones</option>
                     {BELAGAVI_HUBS.map((z) => (
@@ -400,14 +428,16 @@ function HomePage() {
                   </Button>
                 </form>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-footer-foreground">
-                  <span className="font-medium text-primary-foreground">Popular:</span>
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
+                  <span className="rounded-full border border-[#DCE0E5] bg-white px-3 py-1 font-bold text-[#1E252D] shadow-[0_2px_0_#D2D8DF]">
+                    Popular:
+                  </span>
                   {POPULAR_SEARCHES.map((item) => (
                     <Link
                       key={item.category}
                       to="/browse"
                       search={{ category: item.category } as never}
-                      className="underline decoration-white/40 underline-offset-2 hover:text-white hover:decoration-white"
+                      className="rounded-full border border-[#CFD6DF] bg-white px-3 py-1 font-semibold text-[#2C3640] shadow-[0_2px_0_#D2D8DF] transition-all hover:-translate-y-[1px] hover:border-[#2D5FA8] hover:text-[#2D5FA8]"
                     >
                       {item.label}
                     </Link>
@@ -415,12 +445,15 @@ function HomePage() {
                 </div>
               </div>
 
-              {/* Side panel: Post requirement */}
-              <div className="rounded-[6px] border border-white/20 bg-primary-hover p-5">
-                <h2 className="font-display text-lg font-semibold text-primary-foreground">
+              {/* Side panel: Post requirement (3D tilted card with orange cube) */}
+              <div className="ir-3d-panel ir-3d-panel-tilt rounded-[14px] p-6">
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-[10px] ir-3d-cube-orange">
+                  <FilePlus2 className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h2 className="font-display text-lg font-bold text-ink">
                   Can&apos;t find it?
                 </h2>
-                <p className="mt-1 text-sm text-footer-foreground">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-text">
                   Tell us your job, material or quantity and let relevant Belagavi workshops quote you directly.
                 </p>
                 <Button asChild variant="action" size="touch" className="mt-4 w-full">
@@ -457,21 +490,29 @@ function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6">
-              {categories.map((c) => {
+            <div className="ir-3d-stage grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-6">
+              {categories.map((c, idx) => {
                 const count = categoryCounts[c.id] ?? 0;
+                const iconTone = [
+                  "ir-3d-cube-cobalt",
+                  "ir-3d-cube-orange",
+                  "ir-3d-cube-emerald",
+                  "ir-3d-cube-teal",
+                  "ir-3d-cube-indigo",
+                  "ir-3d-cube-copper",
+                ][idx % 6];
                 return (
                   <Link
                     key={c.id}
                     to="/browse"
                     search={{ category: c.slug } as never}
-                    className="group flex min-h-[88px] flex-col justify-between gap-2 rounded-[6px] border border-border bg-surface p-3 transition-colors hover:border-primary hover:bg-page sm:min-h-[96px] sm:p-3.5"
+                    className="ir-3d-card group flex min-h-[96px] flex-col justify-between gap-2.5 rounded-[12px] p-3.5 sm:min-h-[104px] sm:p-4"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="grid h-9 w-9 place-items-center rounded-[4px] border border-border bg-page text-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
+                      <span className={cn("grid h-10 w-10 place-items-center rounded-[10px] transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3", iconTone)}>
                         <CategoryIcon slug={c.slug} className="h-5 w-5" />
                       </span>
-                      <span className="text-[13px] font-semibold tabular-nums text-muted-text">
+                      <span className="rounded-full border border-[#DBD3CA] bg-[#F2EDE7] px-2 py-0.5 text-[12px] font-bold tabular-nums text-[#524A43] shadow-[inset_0_1px_2px_rgba(34,29,25,0.08)]">
                         {count}
                       </span>
                     </div>
@@ -486,7 +527,7 @@ function HomePage() {
         </section>
 
         {/* ─── 3. TOP RATED (hidden if no ratings) / WORKSHOPS IN BELAGAVI ── */}
-        <section className="border-y border-border bg-surface py-8 md:py-10">
+        <section className="border-y border-[#E2E6EB] bg-white py-8 md:py-11">
           <div className="ir-container">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
               <div>
@@ -557,7 +598,7 @@ function HomePage() {
               </Button>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-[6px] border border-border bg-surface">
+            <div className="ir-3d-surface-static overflow-hidden rounded-[10px]">
               {/* Desktop table */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-sm">
@@ -589,7 +630,7 @@ function HomePage() {
         </section>
 
         {/* ─── 5. MACHINES AND MATERIALS ──────────────────────────────────── */}
-        <section className="border-y border-border bg-surface py-8 md:py-10">
+        <section className="border-y border-[#E2E6EB] bg-white py-8 md:py-11">
           <div className="ir-container">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
               <div>
@@ -654,17 +695,25 @@ function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
-            {BELAGAVI_HUBS.map((z) => {
+            {BELAGAVI_HUBS.map((z, idx) => {
               const count = zoneCounts[z] ?? 0;
+              const pinTone = [
+                "text-[#2D5FA8]",
+                "text-[#D46520]",
+                "text-[#197A58]",
+                "text-[#1B717D]",
+                "text-[#4C4F8C]",
+                "text-[#9E5B24]",
+              ][idx % 6];
               return (
                 <Link
                   key={z}
                   to="/browse"
                   search={{ zone: z } as never}
-                  className="flex min-h-[52px] items-center justify-between gap-2 rounded-[6px] border border-border bg-surface px-3 py-3 transition-colors hover:border-primary hover:bg-page sm:px-4"
+                  className="ir-3d-card flex min-h-[54px] items-center justify-between gap-2 rounded-[10px] px-3 py-3 sm:px-4"
                 >
                   <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-ink sm:gap-2">
-                    <MapPin className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.75} aria-hidden="true" />
+                    <MapPin className={cn("h-4 w-4 shrink-0", pinTone)} strokeWidth={2} aria-hidden="true" />
                     <span className="truncate">{z}</span>
                   </span>
                   <span className="shrink-0 rounded-[4px] border border-border bg-page px-2 py-0.5 text-[13px] font-semibold tabular-nums text-muted-text">
@@ -677,29 +726,32 @@ function HomePage() {
         </section>
 
         {/* ─── 7. HOW IT WORKS ────────────────────────────────────────────── */}
-        <section className="border-y border-border bg-surface py-8 md:py-10">
+        <section className="border-y border-[#E2E6EB] bg-white py-8 md:py-11">
           <div className="ir-container">
             <h2 className="font-display text-[22px] font-bold text-primary">How it works</h2>
-            <div className="mt-4 grid gap-4 md:grid-cols-3">
+            <div className="ir-3d-stage mt-4 grid gap-4 md:grid-cols-3">
               {[
                 {
                   n: "1",
+                  tone: "ir-3d-cube-cobalt",
                   title: "Search by work or machine",
                   desc: "Filter workshops by category, machine type or Belagavi industrial zone.",
                 },
                 {
                   n: "2",
+                  tone: "ir-3d-cube-orange",
                   title: "Check the spec plate",
                   desc: "Review listed machines, zone location and business details on every profile.",
                 },
                 {
                   n: "3",
+                  tone: "ir-3d-cube-emerald",
                   title: "Connect on WhatsApp",
                   desc: "Call or message the workshop directly to discuss drawings, pricing and delivery.",
                 },
               ].map((step) => (
-                <div key={step.n} className="flex gap-3.5 rounded-[6px] border border-border bg-page p-4">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[4px] bg-primary font-display text-lg font-bold text-primary-foreground tabular-nums">
+                <div key={step.n} className="ir-3d-card flex gap-3.5 rounded-[12px] p-5">
+                  <div className={cn("ir-3d-step grid h-11 w-11 shrink-0 place-items-center rounded-[10px] font-display text-lg font-bold tabular-nums", step.tone)}>
                     {step.n}
                   </div>
                   <div>
@@ -739,7 +791,7 @@ function HomePage() {
             )}
           </div>
 
-          <div className="overflow-x-auto rounded-[6px] border border-border bg-surface">
+          <div className="ir-3d-surface-static overflow-x-auto rounded-[10px]">
             <table className="w-full border-collapse text-left text-[13px] sm:text-sm">
               <thead className="border-b border-border bg-page">
                 <tr>
@@ -796,22 +848,22 @@ function HomePage() {
         </section>
 
         {/* ─── SLIM "WHY INDUSTRYRESOURCE" STRIP ──────────────────────────── */}
-        <section className="border-t border-border bg-surface py-5">
+        <section className="border-t border-[#E2E6EB] bg-[#F8F9FB] py-5">
           <div className="ir-container grid gap-4 text-sm text-muted-text sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex items-center gap-2.5">
-              <Wrench className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 font-medium text-ink">
+              <Wrench className="h-4 w-4 shrink-0 text-[#2D5FA8]" aria-hidden="true" />
               <span>Machine-level spec plates</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <MessageCircle className="h-4 w-4 shrink-0 text-whatsapp" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 font-medium text-ink">
+              <MessageCircle className="h-4 w-4 shrink-0 text-[#197A58]" aria-hidden="true" />
               <span>Direct WhatsApp connect</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 font-medium text-ink">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1B717D]" aria-hidden="true" />
               <span>Zone-level Belagavi coverage</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <Languages className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 font-medium text-ink">
+              <Languages className="h-4 w-4 shrink-0 text-[#4C4F8C]" aria-hidden="true" />
               <span>English, ಕನ್ನಡ, हिंदी, मराठी</span>
             </div>
           </div>

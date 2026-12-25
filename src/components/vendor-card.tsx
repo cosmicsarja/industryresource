@@ -58,7 +58,7 @@ export function VendorCard({
           alt={v.business_name}
           width={480}
           height={300}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           loading="lazy"
         />
       ) : (
@@ -68,7 +68,7 @@ export function VendorCard({
             alt={`${artwork.label} illustration`}
             width={480}
             height={300}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
             loading="lazy"
           />
           <span className="absolute bottom-2 right-2 rounded-[4px] border border-border bg-surface px-1.5 py-0.5 text-[11px] font-medium leading-tight text-muted-text">
@@ -88,7 +88,7 @@ export function VendorCard({
   return (
     <Card
       className={cn(
-        "flex overflow-hidden border-border bg-surface transition-colors hover:border-primary",
+        "group flex overflow-hidden",
         layout === "list" ? "flex-col sm:flex-row" : "flex-col h-full",
         className,
       )}

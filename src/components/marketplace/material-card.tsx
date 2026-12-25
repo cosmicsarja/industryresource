@@ -26,7 +26,7 @@ export function MaterialCard({ m, layout = "grid" }: { m: MaterialCardData; layo
   return (
     <Card
       className={cn(
-        "flex overflow-hidden border-border bg-surface transition-colors hover:border-primary",
+        "group flex overflow-hidden",
         layout === "list" ? "flex-col sm:flex-row" : "flex-col h-full",
       )}
     >
@@ -47,7 +47,7 @@ export function MaterialCard({ m, layout = "grid" }: { m: MaterialCardData; layo
               alt={m.title}
               width={480}
               height={300}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
               loading="lazy"
             />
           ) : (
